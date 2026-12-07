@@ -242,6 +242,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
 .task .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--surface);font-size:.9rem}
 .task.done .ck{background:var(--good);border-color:var(--good)}
+.task:not(.done) .ck{color:var(--muted)}
 .task .tt{font-weight:700}
 .task .td{font-size:.84rem;color:var(--muted)}
 .task.exam{border:2px solid var(--accent);background:var(--tint)}
@@ -354,6 +355,28 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:14px}
 .rtrow .fixl{grid-column:2 / -1;font-size:.85rem;color:var(--bad);margin-top:-4px}
 .rtrow .fixl b{font-family:var(--latin);color:var(--good);font-size:1rem}
 .scoreline{font-weight:700;font-size:1.05rem;margin-top:12px}
+.steps{margin:0;padding-left:1.3em;display:grid;gap:3px;font-size:.95rem}
+.wrow2{display:grid;grid-template-columns:2em minmax(0,8em) minmax(0,1fr);gap:6px 12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.wrow2 .n{width:1.8em;height:1.8em;border-radius:50%;background:var(--sunk);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--muted)}
+.wrow2 .w{font-family:var(--latin);font-size:1.35rem;font-weight:700;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;min-width:0}
+.wrow2 .arr{font-family:var(--ui);color:var(--accent);font-weight:700}
+.wrow2 .flds{display:flex;flex-wrap:wrap;gap:8px 10px;min-width:0}
+.fld{display:grid;gap:3px;flex:1 1 10em;min-width:0}
+.fld.sm{flex:0 0 6.4em}
+.fld>span:first-child{font-size:.72rem;font-weight:700;color:var(--muted)}
+.fld .ans{display:flex;align-items:center;gap:6px;min-width:0}
+.fld .pre{font-family:var(--latin);font-size:1.15rem}
+.fld .irr{font-size:.85rem;color:var(--muted);padding:8px 0}
+.wrow2 .fixl{grid-column:2 / -1;font-size:.86rem;color:var(--bad)}
+.wrow2 .fixl b{font-family:var(--latin);color:var(--good);font-size:1rem}
+.wrow2.good{border-color:var(--good)}
+.wrow2.bad{border-color:var(--bad)}
+.wrow2.ex{border-style:dashed;background:var(--gold-soft);border-color:var(--gold);position:relative;padding-top:20px}
+.extag{position:absolute;top:-9px;left:12px;background:var(--gold);color:var(--surface);font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px}
+.exv{font-family:var(--latin);font-size:1.15rem;font-weight:700;color:var(--gold);padding:6px 0}
+.exv.en{font-family:var(--ui);font-size:.95rem}
+.wrow2.ex .w{grid-column:2}
+@media (max-width:520px){.wrow2{grid-template-columns:2em minmax(0,1fr)}.wrow2 .flds{grid-column:1 / -1}.wrow2 .fixl{grid-column:1 / -1}.wrow2.ex .w{grid-column:1 / -1}}
 .pgrid{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center}
 .pgrid .h{font-size:.75rem;font-weight:700;color:var(--muted)}
 .pgrid .rl{font-weight:700;font-size:.85rem}
@@ -1301,11 +1324,11 @@ const enOk=(v,en)=>!!v&&en.split(/[,;/]|\(|\)/).map(kwOf).filter(Boolean).some(k
 const RTP=[null,
  {key:'p1',grp:1,t:'Pars Prīma',la:'Mūtā accūsātīvum singulārem in accūsātīvum plūrālem.',en:'Change the accusative singular into the accusative plural.',ask:'gender',real:['nāsus','rosa','ātrium','fenestra','hortus'],
   item:w=>{const f=forms(w);return{q:f.acc,ask:w.g,ans:f.accpl,ch:w.ch,expl:`${w.la} is ${G[w.g]}: ${f.acc} → ${f.accpl}`}},pool:rtNouns,
-  rules:[{mc:'Accusative case means:',opts:['the direct object (receives the action)','the subject (does the action)','calling someone by name','with, by, from, in'],a:0},
+  rules:[{fill:'Accusative case is which finger:',free:1,cells:[['','']]},{mc:'Accusative case means:',opts:['the direct object (receives the action)','the subject (does the action)','calling someone by name','with, by, from, in'],a:0},
    {fill:'Accusative SINGULAR endings:',cells:[['m','um'],['f','am'],['n','um']]},{fill:'Accusative PLURAL endings:',cells:[['m','ōs'],['f','ās'],['n','a']]}]},
  {key:'p2',grp:1,t:'Pars Secunda',la:'Mūtā nōminātīvum singulārem in ablātīvum singulārem.',en:'Change the nominative singular into the ablative singular.',ask:'gender',pre:'in',real:['via','mūrus','lectīca','hortus','peristȳlum'],
   item:w=>{const f=forms(w);return{q:w.la,ask:w.g,ans:f.abl,ch:w.ch,expl:`${w.la} is ${G[w.g]}: in ${f.abl}`}},pool:rtNouns,
-  rules:[{mc:'Ablative case means:',opts:['by, with, from, in, on (after in, cum, sine, ab, ex)','the direct object','the subject','“of” (whose)'],a:0},
+  rules:[{fill:'Ablative case is which finger:',free:1,cells:[['','']]},{mc:'Ablative case means:',opts:['by, with, from, in, on (after in, cum, sine, ab, ex)','the direct object','the subject','“of” (whose)'],a:0},
    {fill:'Ablative SINGULAR endings:',cells:[['m','ō'],['f','ā'],['n','ō']]}]},
  {key:'p3',grp:1,t:'Pars Tertia',la:'Mūtā imperātīvum singulārem in imperātīvum plūrālem.',en:'Change the imperative singular into the imperative plural.',ask:'pattern',real:['amat','salvē','dormit','sedet','cantat'],
   item:w=>({q:w.imp,ask:String(w.c),ans:impl(w),ch:w.ch,expl:`${w.imp} is pattern ${w.c}: ${w.imp} → ${impl(w)}`}),pool:rtVerbs,
@@ -1373,20 +1396,33 @@ function rulesBox(P,s){
   const r=s.rules||(s.rules=P.rules.map(x=>({...x,val:x.mc?null:x.cells.map(()=>'')})));
   return `<div class="rules2"><h4>1 · KNOW THE RULE</h4>${r.map((x,ri)=>x.mc!==undefined?
     `<div class="rq"><span class="lab">${x.mc}</span><div class="ropts">${x.opts.map((o,oi)=>{let c='';if(s.rchk){if(oi===x.a)c='ok';else if(x.val===oi)c='no'}else if(x.val===oi)c='on';return `<button class="${c}" data-rmc="${ri}:${oi}">${o}</button>`}).join('')}</div></div>`:
+    x.free?`<div class="rq"><span class="lab">${x.fill}</span><input class="rtin en" style="max-width:22em" data-rc="${ri}:0" value="${esc(x.val[0])}" placeholder="from your teacher's hand chart" aria-label="${esc(x.fill)}"><span class="tap">Write it the way your teacher taught it. The app does not check this one.</span></div>`:
     `<div class="rq"><span class="lab">${x.fill}</span><div class="cells">${x.cells.map(([l,a],ci)=>{const v=x.val[ci],c=s.rchk?(eqLa(v,a)?'ok':'no'):'';return `<label>${l} <input class="rtin sm ${c}" data-rc="${ri}:${ci}" value="${esc(v)}" placeholder="-" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(x.fill+' '+l)}"></label>`}).join('')}</div>${s.rchk&&x.cells.some(([l,a],ci)=>!eqLa(x.val[ci],a))?`<span class="note" style="color:var(--bad)">Answer: ${x.cells.map(([l,a])=>`${l} -${a}`).join(' · ')}</span>`:''}</div>`).join('')}
     <div><button class="btn" data-act="rcheck">Check the rule</button></div></div>`;
 }
 const colsOf=P=>['1.6em','minmax(0,1fr)',P.ask?'4.8em':null,'minmax(0,1.3fr)',P.eng?'minmax(0,1.3fr)':null].filter(Boolean).join(' ');
+const COLA={p1:'Accusative plural',p2:'Ablative',p3:'Imperative plural',p4:'Indicative plural',p5:'Passive',p6:'Vocative',p7:'Nominative',p8:'Imperative',p9:'Indicative',p10:'Infinitive'};
+const askLab=P=>P.ask==='gender'?'Gender (m / f / n)':'Pattern # (1–4)';
 function rowsHTML(P,items,chk,prefix,ro){
-  const askL=P.ask==='gender'?'gender':'pattern #',cols=colsOf(P);
-  return `<div class="colh" style="grid-template-columns:${cols}"><span></span><span>Word</span>${P.ask?`<span>${askL}</span>`:''}<span>${P.pre?P.pre+' + ablative':'Latin'}</span>${P.eng?'<span>English</span>':''}</div>`+items.map((it,i)=>{
+  const ansL=COLA[P.key]||'New form';
+  return items.map((it,i)=>{
     const inp=(k,val,ok,cls,ph,lab)=>`<input class="rtin ${cls} ${chk?(ok?'ok':'no'):''}" data-ri="${prefix}${i}:${k}" value="${esc(val||'')}" placeholder="${ph}" ${ro?'readonly':''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${lab} for ${esc(it.q)}">`;
-    const ga=!P.ask?'':it.ask==='irr'?'<span class="tap">irregular</span>':inp('g',it.gv,it.gok,'sm',P.ask==='gender'?'m/f/n':'1–4',askL);
-    const an=`<span class="ans">${P.pre?`<span>${P.pre}</span>`:''}${inp('a',it.v,it.ok,'','','Latin answer')}</span>`;
-    const en=P.eng?inp('e',it.ev,it.eok,'en','in English','English'):'';
+    const ga=!P.ask?'':`<label class="fld sm"><span>${P.ask==='gender'?'Gender':'Pattern #'}</span>${it.ask==='irr'?'<span class="irr">irregular</span>':inp('g',it.gv,it.gok,'sm',P.ask==='gender'?'m/f/n':'1–4',askLab(P))}</label>`;
+    const an=`<label class="fld"><span>${ansL}</span><span class="ans">${P.pre?`<b class="pre">${P.pre}</b>`:''}${inp('a',it.v,it.ok,'','type here',ansL)}</span></label>`;
+    const en=P.eng?`<label class="fld"><span>In English</span>${inp('e',it.ev,it.eok,'en','what it means','English')}</label>`:'';
     const bad=chk&&(!it.ok||(P.ask&&!it.gok)||(P.eng&&!it.eok));
     const fix=chk&&(bad||it.mac)?`<span class="fixl">${!it.ok?`Answer: <b>${P.pre?P.pre+' ':''}${it.ans}</b> · `:''}${it.expl}${it.mac||''}</span>`:'';
-    return `<div class="rtrow" style="grid-template-columns:${cols}"><span class="n">${i+1}.</span><span class="w">${it.q}</span>${ga}${an}${en}${fix}</div>`}).join('');
+    return `<div class="wrow2${chk?(bad?' bad':' good'):''}"><span class="n">${i+1}</span><span class="w">${it.q}<span class="arr" aria-hidden="true">→</span></span><div class="flds">${ga}${an}${en}</div>${fix}</div>`}).join('');
+}
+function exampleHTML(P,s){
+  if(!s.ex){const w=P.pool().find(w=>w.c!=='irr'&&!s.items.some(it=>it.q===P.item(w).q));s.ex=w?P.item(w):null}
+  const it=s.ex;if(!it)return '';
+  const ansL=COLA[P.key]||'New form';
+  return `<div class="wrow2 ex"><span class="extag">Example</span><span class="w">${it.q}<span class="arr" aria-hidden="true">→</span></span><div class="flds">${P.ask?`<div class="fld sm"><span>${P.ask==='gender'?'Gender':'Pattern #'}</span><span class="exv">${it.ask}</span></div>`:''}<div class="fld"><span>${ansL}</span><span class="exv">${P.pre?P.pre+' ':''}${it.ans}</span></div>${P.eng?`<div class="fld"><span>In English</span><span class="exv en">${it.en}</span></div>`:''}</div><span class="fixl" style="color:var(--muted)">${it.expl}</span></div>`;
+}
+function stepsHTML(P){
+  const ansL=(COLA[P.key]||'new form').toLowerCase();
+  return `<ol class="steps"><li>Read the Latin word on the left.</li>${P.ask?`<li>In the small box, write its <b>${P.ask==='gender'?'gender: m, f or n':'pattern number: 1, 2, 3 or 4'}</b>.</li>`:''}<li>In the big box, write the <b>${ansL}</b>${P.pre?` (the word after <i>${P.pre}</i>)`:''}.${P.eng?' Then write what it means in English.':''}</li><li>Press <b>Check my answers</b>. Wrong boxes turn red and show the right answer underneath.</li></ol>`;
 }
 function gradeItems(P,items,prefix){
   items.forEach((it,i)=>{const val=k=>{const e=document.querySelector(`[data-ri="${prefix}${i}:${k}"]`);return e?e.value.trim():null};
@@ -1401,10 +1437,11 @@ function keepRt(){const s=S.sess;if(!s)return;
 function partHTML(){
   const s=S.sess,P=RTP[s.pi];if(!s.items)s.items=rtItems(s.pi,true,10);
   const chk=s.chk,n=s.items.length,ok=s.items.filter(x=>x.ok).length,gk=s.items.filter(x=>x.gok).length,ek=s.items.filter(x=>x.eok).length;
-  return `<div class="row" style="margin:0 0 6px"><button class="btn ghost" data-act="rtback">← All parts</button></div>
+  const st=s.step!=null?TPLAN[s.step]:null,stDone=st&&stepDone(st),nx=s.step!=null?TPLAN.findIndex((t,i)=>i>s.step&&!stepDone(t)):-1;
+  return `${st?`<div class="banner"><span><b>Today's work plan · step ${s.step+1} of ${TPLAN.length}</b> — ${stDone?'<b style="color:var(--good)">done ✓</b>':'get every rule right and 4 of 5 words'}</span>${stDone?(nx>=0?`<button class="btn good" data-tstep="${nx}">Next step →</button>`:'<button class="btn good" data-view="today">All done ✓</button>'):'<button class="btn" data-view="today">Plan</button>'}</div>`:''}<div class="row" style="margin:0 0 6px"><button class="btn ghost" data-act="rtback">← All parts</button></div>
    <h2 class="ptitle">${P.t.toUpperCase()}</h2><p class="platin">${P.la}</p><p class="note" style="margin-top:2px">${P.en} Each correct word is worth 2 points.</p>
    ${rulesBox(P,s)}
-   <div class="rows"><h4>2 · CHANGE THE WORDS</h4>${rowsHTML(P,s.items,chk,'')}</div>
+   <div class="rows"><h4>2 · CHANGE THE WORDS</h4>${stepsHTML(P)}${exampleHTML(P,s)}${rowsHTML(P,s.items,chk,'')}</div>
    ${chk?`<p class="scoreline" style="color:${ok/n>=.8?'var(--good)':'var(--bad)'}">${ok*2} / ${n*2} points · ${ok} of ${n} words right${P.ask?` · ${P.ask==='gender'?'gender':'pattern'} ${gk} of ${n}`:''}${P.eng?` · English ${ek} of ${n}`:''}</p>`:''}
    <div class="row"><button class="btn primary grow" data-act="rtcheck">${chk?'Check again':'Check my answers'}</button>${chk?'<button class="btn" data-act="rtclear">Clear the wrong ones</button>':''}<button class="btn" data-act="rtnew">New words</button></div>`;
 }
@@ -1422,10 +1459,10 @@ function mockHTML(){
      <p><b>${pct}% · grade ${g}</b> · time ${mmss(m.secs)} · first try was ${RT_FIRST.score}/50</p>
      <div class="brk">${[1,2,3,4,5].map(pi=>{const o=m.items[pi].filter(x=>x.ok).length;return `<div class="chrow"><span>${RTP[pi].t.replace('Pars ','')}</span><span class="bar"><i style="width:${o/5*100}%"></i></span><span class="n">${o*2}/10</span></div>`}).join('')}</div>
      <div class="row" style="justify-content:center"><button class="btn primary" data-act="mocknew">New mock</button><button class="btn" data-act="mockreal">Real words again</button></div></div>`}
-  return `<div class="tbar"><h2 class="ptitle">MOCK QUIZ</h2>${m.chk?'':`<span class="timer" id="mockclock">${mmss((Date.now()-m.start)/1000)}</span>`}</div>${res}${body}
+  return `${s.step!=null?`<div class="banner"><span><b>Today's work plan · step ${s.step+1} of ${TPLAN.length}</b> — ${stepDone(TPLAN[s.step])?'<b style="color:var(--good)">done ✓</b>':'aim for 40 / 50'}</span><button class="btn" data-view="today">Plan</button></div>`:''}<div class="tbar"><h2 class="ptitle">MOCK QUIZ</h2>${m.chk?'':`<span class="timer" id="mockclock">${mmss((Date.now()-m.start)/1000)}</span>`}</div>${res}${body}
    ${m.chk?'':'<div class="row"><button class="btn primary grow" data-act="mockcheck">Hand it in</button></div>'}`;
 }
-function startMock(real){const items={};[1,2,3,4,5].forEach(pi=>items[pi]=rtItems(pi,real,5));S.sess.mock={items,start:Date.now(),real,chk:0};render();window.scrollTo(0,0)}
+function startMock(real){const items={};[1,2,3,4,5].forEach(pi=>items[pi]=rtItems(pi,real,5));if(S.sess.step!=null&&!real)S.sess.step=null;S.sess.mock={items,start:Date.now(),real,chk:0};render();window.scrollTo(0,0)}
 function checkMock(){
   const m=S.sess.mock;[1,2,3,4,5].forEach(pi=>{gradeItems({...RTP[pi],ask:null,eng:0},m.items[pi],'m'+pi+'-');m.items[pi].forEach(it=>rec(it.ch,it.ok,'grammar'))});
   m.chk=1;m.secs=Math.round((Date.now()-m.start)/1000);
@@ -1673,9 +1710,40 @@ function go(g){
   store.set('view',S.view);render();window.scrollTo(0,0);
 }
 /* Today: the teacher's review plan first */
+const TPLAN=[
+ {pi:1,t:'Pars Prīma',d:'Accusative singular → plural · nāsum, rosam, ātrium, fenestram, hortum'},
+ {pi:2,t:'Pars Secunda',d:'Nominative → ablative singular · in via, mūrus, lectīca, hortus, peristȳlum'},
+ {pi:3,t:'Pars Tertia',d:'Imperative singular → plural · amā, salvē, dormī, sedē, cantā'},
+ {pi:4,t:'Pars Quārta',d:'Indicative singular → plural · habet, adest, respondet, numerat, audit'},
+ {pi:5,t:'Pars Quīnta',d:'Active → passive singular · portat, scit, pōnit, timet, cantat'},
+ {mock:1,t:'Mock quiz',d:'All five parts, 25 words, out of 50 · aim for 40 or more'}];
+const isToday=d=>dkey(new Date(d))===dkey();
+function stepDone(st){
+  if(st.mock)return TESTS.some(x=>x.key==='retake'&&isToday(x.d)&&x.pct>=80);
+  const rule=LOG.some(l=>l.m==='rt-r'+st.pi&&isToday(l.d)&&l.s===l.n),words=LOG.some(l=>l.m==='rt-p'+st.pi&&isToday(l.d)&&l.s/l.n>=.8);
+  return rule&&words;
+}
+function stepState(st){
+  if(st.mock){const b=TESTS.filter(x=>x.key==='retake'&&isToday(x.d));return b.length?`best today ${Math.round(Math.max(...b.map(x=>x.pct))/2)}/50`:''}
+  const r=LOG.filter(l=>l.m==='rt-r'+st.pi&&isToday(l.d)),w=LOG.filter(l=>l.m==='rt-p'+st.pi&&isToday(l.d));
+  return [r.length?`rule ${r.some(l=>l.s===l.n)?'✓':'not yet'}`:'',w.length?`words best ${Math.max(...w.map(l=>l.s))}/${w[0].n}`:''].filter(Boolean).join(' · ');
+}
+function startStep(i){
+  const st=TPLAN[i];stopTimer();S.task=null;S.view='grammar';store.set('view','grammar');
+  if(st.mock){S.sess=rtSess('mock');S.sess.step=i;startMock(true);return}
+  S.sess=rtSess('parts');S.sess.pi=st.pi;S.sess.step=i;S.sess.items=rtItems(st.pi,true,5);render();window.scrollTo(0,0);
+}
+function planToday(){
+  const done=TPLAN.filter(stepDone).length,nx=TPLAN.findIndex(t=>!stepDone(t));
+  return `<div class="planhead"><h2 class="racettl">Today's work plan</h2><div class="meta"><span>Reteaching packet · Quaestiō Grammatica II · due Wed Dec 9</span><span>${done} of ${TPLAN.length} done</span></div></div>
+   ${track('today',done/TPLAN.length)}
+   <ul class="tasks">${TPLAN.map((st,i)=>{const ok=stepDone(st),x=stepState(st);
+     return `<li class="task${ok?' done':''}${st.mock?' exam':''}"><span class="ck">${ok?'✓':i+1}</span><div><div class="tt">${st.t}</div><div class="td">${st.d}${x?` · <b>${x}</b>`:''}</div></div><button class="btn${ok?'':i===nx?' primary':''}" data-tstep="${i}">${ok?'Again':i===nx?'Start':'Open'}</button></li>`}).join('')}</ul>
+   <p class="note" style="margin:8px 0 18px">Each part is done when every rule question is right and at least 4 of the 5 words are right. The words are the same ones as on his sheet.</p>`;
+}
 function todayHTML(){
   const x=dayStats(dkey(),'all'),weakParts=RTP.map((P,i)=>[P,i]).filter(([P])=>P&&P.grp===1&&(rtBest(P.key)??0)<80),weakW=W.filter(w=>!w.hidden&&S.box[key(w)]===0).length;
-  return rtHead()+`<h2 class="ptitle" style="margin-bottom:8px">TODAY'S REVIEW · 20 MINUTES</h2>`+dailyHTML()+
+  return planToday()+`<h2 class="ptitle" style="margin-bottom:8px">DAILY REVIEW · 20 MINUTES</h2>`+dailyHTML()+
    `<div class="today" style="margin-top:14px"><div><b>${x.n}</b> <span>questions today</span></div><div><b>${pctS(x.ok,x.n)}</b> <span>correct</span></div><div><b>${x.cards}</b> <span>cards</span></div></div>
    <h3 class="pzttl" style="margin-top:14px">WHAT TO PRACTICE NEXT</h3><div class="parts">
    ${weakParts.length?`<div class="partc weak"><span class="pt">QUIZ II · ${weakParts.length} PART${weakParts.length>1?'S':''} TO FIX</span><span class="pl">${weakParts.map(([P])=>P.t).join(', ')}</span><span class="pd">Get 80% on each part before Wed Dec 9</span><button class="btn primary" data-rtgo="${weakParts[0][1]}">Practice</button></div>`:''}
@@ -1818,6 +1886,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.say!==undefined){speak(t.dataset.say);return}
   if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.tstep!==undefined){startStep(+t.dataset.tstep);return}
   if(t.dataset.rtgo){S.view='grammar';S.sess=rtSess('parts');S.sess.pi=+t.dataset.rtgo;store.set('view','grammar');render();window.scrollTo(0,0);return}
   if(t.dataset.rtsub){S.sess=rtSess(t.dataset.rtsub);render();return}
   if(t.dataset.rtpart){S.sess.pi=+t.dataset.rtpart;S.sess.items=null;S.sess.rules=null;S.sess.chk=0;S.sess.rchk=0;render();window.scrollTo(0,0);return}
@@ -1832,10 +1901,10 @@ document.addEventListener('click',e=>{
   {const a=t.dataset.act,s=S.sess;
    if(a==='rvstop'){rvFinish();render();return}
    if(a==='rtback'){S.sess=rtSess('parts');render();return}
-   if(a==='rcheck'){keepRt();s.rchk=1;render();return}
+   if(a==='rcheck'){keepRt();s.rchk=1;const r=s.rules.filter(x=>!x.free),ok=r.filter(x=>x.mc!==undefined?x.val===x.a:x.cells.every(([l,a2],ci)=>eqLa(x.val[ci],a2))).length;logIt('rt-r'+s.pi,ok,r.length,[]);render();return}
    if(a==='rtcheck'){keepRt();gradeItems(RTP[s.pi],s.items,'');s.chk=1;s.items.forEach(it=>rec(it.ch,it.ok,'grammar'));const ok=s.items.filter(x=>x.ok).length;logIt('rt-'+RTP[s.pi].key,ok,s.items.length,[...new Set(s.items.map(x=>x.ch))]);if(ok)addCoin();render();return}
    if(a==='rtclear'){keepRt();s.items.forEach(it=>{if(!it.ok)it.v='';if(!it.gok)it.gv='';if(!it.eok)it.ev=''});s.chk=0;render();return}
-   if(a==='rtnew'){s.items=rtItems(s.pi,false,10);s.chk=0;render();return}
+   if(a==='rtnew'){s.items=rtItems(s.pi,false,10);s.ex=null;s.chk=0;render();return}
    if(a==='mockreal'||a==='mocknew'){startMock(a==='mockreal');return}
    if(a==='mockcheck'){checkMock();return}
    if(a==='pcheck'){checkPara();return}
