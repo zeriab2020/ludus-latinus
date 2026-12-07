@@ -308,6 +308,11 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:14px}
 .rthead .facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem}
 .rthead .facts b{font-variant-numeric:tabular-nums}
 .subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;padding:2px}
+#secnav .subnav{margin:-6px 0 0}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+.navb{min-width:0;padding:8px 4px;flex:none}
+@media (max-width:480px){.navb{font-size:.82rem}.navb span{font-size:.66rem}}
+@media (max-width:400px){.nav{gap:4px}.navb{font-size:.74rem;padding:8px 2px}}
 .subnav::-webkit-scrollbar{display:none}
 .subnav button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--muted)}
 .subnav button.on{border-color:var(--ink);background:var(--ink);color:var(--surface)}
@@ -373,7 +378,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:14px}
 .seg20 .mbar i{display:block;height:100%;background:var(--good)}
 .rvban{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:var(--surface);border-radius:10px;padding:8px 12px;margin-bottom:14px}
 .rvban b{font-family:var(--race);font-size:1.3rem;font-variant-numeric:tabular-nums}
-.rvban .btn{min-height:36px;padding:6px 12px}
+.rvban .btn{min-height:36px;padding:6px 12px;background:var(--surface);color:var(--ink);border-color:var(--surface)}
 .story .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
 .story p{font-family:var(--latin);font-size:1.25rem;line-height:1.8;margin:0}
 .vopts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
@@ -392,6 +397,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:14px}
   </header>
 
   <nav class="nav" id="nav" aria-label="Sections"></nav>
+  <div id="secnav"></div>
 
   <div class="pbar" id="practiceBar">
     <div class="chips" id="chips"></div>
@@ -1351,9 +1357,8 @@ function rtHead(){
 const RTSUB=[['parts','Study-guide parts'],['mock','Mock quiz'],['para','Paradigm'],['dict','Dictātiō'],['read','Reading'],['daily','Daily 20 min']];
 function retakeHTML(){
   const s=S.sess,sub=s.sub;
-  const nav=`<div class="subnav">${RTSUB.map(([id,l])=>`<button class="${sub===id?'on':''}" data-rtsub="${id}" aria-pressed="${sub===id}">${l}</button>`).join('')}</div>`;
   const h=sub==='daily'?dailyHTML():sub==='parts'?(s.pi?partHTML():partsListHTML()):sub==='mock'?mockHTML():sub==='para'?paraHTML():sub==='dict'?dictHTML():readHTML();
-  return rtHead()+nav+h;
+  return ((sub==='parts'&&!s.pi)||sub==='mock'?rtHead():'')+h;
 }
 function partsListHTML(){
   const card=(P,i)=>{const b=rtBest(P.key),weak=b==null||b<80;
@@ -1361,7 +1366,8 @@ function partsListHTML(){
   const L=RTP.map((P,i)=>[P,i]).filter(([P])=>P);
   return `<p class="note" style="margin:0 0 4px">Each part works like his study guide: first the rule (what the case means, the endings, the pattern number), then 10 words to change. The words from his real quiz come first.</p>
    <div class="grp">QUAESTIŌ GRAMMATICA II · THE QUIZ HE IS RETAKING</div><div class="parts">${L.filter(([P])=>P.grp===1).map(([P,i])=>card(P,i)).join('')}</div>
-   <div class="grp">MORE GRAMMAR FROM HIS WORKSHEETS</div><div class="parts">${L.filter(([P])=>P.grp===2).map(([P,i])=>card(P,i)).join('')}</div>`;
+   <div class="grp">MORE GRAMMAR FROM HIS WORKSHEETS</div><div class="parts">${L.filter(([P])=>P.grp===2).map(([P,i])=>card(P,i)).join('')}</div>
+   <div class="grp">MORE DRILLS</div><div class="parts">${[['x:prep','PRAEPOSITIŌNĒS','Prepositions','Which prepositions take the accusative and which the ablative (SID PACE)'],['p:endings','TERMINĀTIŌNĒS','Endings drill','Mixed endings from every chapter: gender, plural, “of”, object, commands, passive'],['p:pensum','SUPPLĒ','Quick fill','Fill the missing ending in short sentences']].map(([go,t,la,d])=>`<div class="partc"><span class="pt">${t}</span><span class="pl">${la}</span><span class="pd">${d}</span><button class="btn" data-go="${go}">Open</button></div>`).join('')}</div>`;
 }
 function rulesBox(P,s){
   const r=s.rules||(s.rules=P.rules.map(x=>({...x,val:x.mc?null:x.cells.map(()=>'')})));
@@ -1518,7 +1524,7 @@ const VSUB=[['sheet','Word sheet'],['weak','Weak words'],['list','Word list']];
 function vocabPool(){return W.filter(w=>!w.hidden&&(S.vch==='all'||w.ch===S.vch))}
 function vocabHTML(){
   const s=S.sess,sub=s.vsub||'sheet';
-  const nav=`<div class="subnav">${VSUB.map(([id,l])=>`<button class="${sub===id?'on':''}" data-vsub="${id}" aria-pressed="${sub===id}">${l}</button>`).join('')}</div>`;
+  const nav='';
   const chs=`<div class="seg" role="group" aria-label="Chapter">${[['all','All'],...[1,2,3,4,5,6].map(c=>[c,RN[c]])].map(([v,l])=>`<button class="${String(S.vch)===String(v)?'on':''}" data-vch="${v}">${l}</button>`).join('')}</div>`;
   const dir=`<div class="seg" role="group" aria-label="Direction"><button class="${S.vdir==='la2en'?'on':''}" data-vdir="la2en">Latin → English</button><button class="${S.vdir==='en2la'?'on':''}" data-vdir="en2la">English → Latin</button></div>`;
   const head=`<div class="rthead" style="background:var(--gold-soft);border-color:var(--gold)"><div class="big2">Vocābula</div><div class="facts"><span>Words known well: <b>${W.filter(w=>!w.hidden&&box(w)>=2).length} of ${W.filter(w=>!w.hidden).length}</b></span><span>Weak words: <b>${W.filter(w=>!w.hidden&&S.box[key(w)]===0).length}</b></span><span>Today's vocab review: <b>${Math.floor((rvToday().v||0)/60)} of 5 min</b></span></div></div>`;
@@ -1640,8 +1646,43 @@ document.addEventListener('change',e=>{
 
 /* ---------- rendering ---------- */
 const MODES=[['cards','Flashcards','Chartae'],['quiz','Quiz','Probātiō'],['endings','Endings','Terminātiōnēs'],['pensum','Quick fill','Supplē'],['pensa','Pensum','A · B · C'],['say','Say it','Dīc!'],['list','Word list','Index']];
-const NAV=[['grammar','Grammar','Grammatica'],['vocab','Vocabulary','Vocābula'],['plan','Race Plan','Cōnsilium'],['practice','Practice','Exercitātiō'],['prep','Prepositions','Praepositiōnēs'],['test','Race tests','Probātiōnēs'],['prog','Progress','Prōfectus']];
-function renderNav(){$('#nav').innerHTML=NAV.map(([id,en,la])=>`<button class="navb${S.view===id?' on':''}" data-view="${id}" aria-current="${S.view===id?'page':'false'}">${en}<span>${la}</span></button>`).join('')}
+const NAV=[['today','Today','Hodiē'],['vocab','Vocabulary','Vocābula'],['grammar','Grammar','Grammatica'],['test','Tests','Probātiōnēs'],['prog','Progress','Prōfectus']];
+const VOC_MODES=['cards','say','list','quiz'];
+function navParent(){const v=S.view;
+  if(v==='practice')return VOC_MODES.includes(S.mode)?'vocab':'grammar';
+  if(v==='prep')return 'grammar';
+  if(v==='grammar')return S.sess&&S.sess.sub==='mock'?'test':S.sess&&S.sess.sub==='daily'?'today':'grammar';
+  if(v==='plan')return 'today';
+  return v;}
+const SECS={
+ vocab:[['v:sheet','Word sheet'],['v:weak','Weak words'],['p:cards','Flashcards'],['p:say','Say it'],['v:list','Word list']],
+ grammar:[['g:parts','Study guide'],['p:pensa','Pensum A·B·C'],['g:read','Reading'],['g:para','Paradigm'],['g:dict','Dictātiō']],
+ test:[['t:race','Race tests'],['g:mock','Quiz II mock']]};
+function curGo(){const v=S.view,s=S.sess||{};
+  if(v==='vocab')return 'v:'+(s.vsub||'sheet');if(v==='practice')return 'p:'+S.mode;if(v==='prep')return 'x:prep';
+  if(v==='grammar')return 'g:'+(s.sub||'parts');if(v==='test')return 't:race';return '';}
+function secNav(){const list=SECS[navParent()];if(!list)return '';const c=curGo();
+  return `<div class="subnav" role="group" aria-label="Section">${list.map(([g,l])=>`<button class="${c===g||(g==='g:parts'&&['x:prep','p:endings','p:pensum'].includes(c))?'on':''}" data-go="${g}">${l}</button>`).join('')}</div>`}
+function go(g){
+  const [k,x]=g.split(':');stopTimer();S.task=null;S.prev={};
+  if(k==='v'){S.view='vocab';S.sess={vsub:x}}
+  else if(k==='p'){S.view='practice';S.mode=x;store.set('mode',x);S.sess=null;if(x==='pensa')S.sess={ch:maxCh(),part:'A',paid:{}}}
+  else if(k==='g'){S.view='grammar';S.sess=rtSess(x)}
+  else if(k==='x'){S.view='prep';S.sess=null}
+  else if(k==='t'){S.view='test';S.sess=null}
+  store.set('view',S.view);render();window.scrollTo(0,0);
+}
+/* Today: the teacher's review plan first */
+function todayHTML(){
+  const x=dayStats(dkey(),'all'),weakParts=RTP.map((P,i)=>[P,i]).filter(([P])=>P&&P.grp===1&&(rtBest(P.key)??0)<80),weakW=W.filter(w=>!w.hidden&&S.box[key(w)]===0).length;
+  return rtHead()+`<h2 class="ptitle" style="margin-bottom:8px">TODAY'S REVIEW · 20 MINUTES</h2>`+dailyHTML()+
+   `<div class="today" style="margin-top:14px"><div><b>${x.n}</b> <span>questions today</span></div><div><b>${pctS(x.ok,x.n)}</b> <span>correct</span></div><div><b>${x.cards}</b> <span>cards</span></div></div>
+   <h3 class="pzttl" style="margin-top:14px">WHAT TO PRACTICE NEXT</h3><div class="parts">
+   ${weakParts.length?`<div class="partc weak"><span class="pt">QUIZ II · ${weakParts.length} PART${weakParts.length>1?'S':''} TO FIX</span><span class="pl">${weakParts.map(([P])=>P.t).join(', ')}</span><span class="pd">Get 80% on each part before Wed Dec 9</span><button class="btn primary" data-rtgo="${weakParts[0][1]}">Practice</button></div>`:''}
+   <div class="partc"><span class="pt">VOCĀBULA</span><span class="pl">${weakW?weakW+' weak words':'Word sheet'}</span><span class="pd">${weakW?'Words he missed last time':'10 words from Chapter VI'}</span><button class="btn" data-go="${weakW?'v:weak':'v:sheet'}">Practice</button></div>
+   <div class="partc"><span class="pt">PROBĀTIŌ</span><span class="pl">Quiz II mock</span><span class="pd">25 words, out of 50, like the real quiz</span><button class="btn" data-go="g:mock">Take it</button></div></div>`;
+}
+function renderNav(){const par=navParent();$('#nav').innerHTML=NAV.map(([id,en,la])=>`<button class="navb${par===id?' on':''}" data-view="${id}" aria-current="${par===id?'page':'false'}">${en}<span>${la}</span></button>`).join('')}
 function renderTabs(){$('#tabs').innerHTML=MODES.map(([id,en,la])=>`<button class="tab${S.mode===id?' on':''}" data-mode="${id}">${en}<span>${la}</span></button>`).join('')}
 function renderChips(){
   $('#chips').innerHTML=[1,2,3,4,5,6].map(c=>{const on=S.sel.includes(c),p=mastery(c);
@@ -1654,7 +1695,8 @@ function render(){
   renderNav();
   const pr=S.view==='practice';
   $('#practiceBar').hidden=!pr;
-  if(pr)renderTabs();
+  $('#tabs').hidden=true;
+  const hint=document.querySelector('.hintline');if(hint)hint.hidden=!pr||S.mode==='pensa';$('#chips').hidden=!pr||S.mode==='pensa';
   if(!S.sess){
     if(pr){if(S.mode!=='list')S.sess=newSess()}
     else if(S.view==='prep')S.sess=prepSess();
@@ -1663,7 +1705,8 @@ function render(){
     else if(S.view==='vocab')S.sess={vsub:'sheet'};
   }
   const st=$('#stage'),m=S.mode;let h;
-  if(S.view==='plan')h=planHTML();
+  if(S.view==='today')h=todayHTML();
+  else if(S.view==='plan')h=planHTML();
   else if(S.view==='prog')h=progHTML();
   else if(S.view==='prep')h=prepHTML();
   else if(S.view==='test')h=testHTML();
@@ -1674,6 +1717,7 @@ function render(){
   else if(m==='list')h=listHTML();
   else if(m==='pensa')h=pensaHTML();
   else h=(m==='endings'?drillBar():'')+roundHTML();
+  $('#secnav').innerHTML=secNav();$('#secnav').hidden=!SECS[navParent()];
   st.innerHTML=rvBanner()+taskBanner()+h;
   const inp=$('#typed');if(inp)inp.focus();
   lastGap=null;
@@ -1773,6 +1817,8 @@ function answer(val){
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.say!==undefined){speak(t.dataset.say);return}
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.rtgo){S.view='grammar';S.sess=rtSess('parts');S.sess.pi=+t.dataset.rtgo;store.set('view','grammar');render();window.scrollTo(0,0);return}
   if(t.dataset.rtsub){S.sess=rtSess(t.dataset.rtsub);render();return}
   if(t.dataset.rtpart){S.sess.pi=+t.dataset.rtpart;S.sess.items=null;S.sess.rules=null;S.sess.chk=0;S.sess.rchk=0;render();window.scrollTo(0,0);return}
   if(t.dataset.rmc){const [ri,oi]=t.dataset.rmc.split(':').map(Number);const s=S.sess;if(s.rchk)return;keepRt();s.rules[ri].val=oi;render();return}
@@ -1897,8 +1943,10 @@ if(S.mode==='prog')S.mode='cards';
 if(!store.get('v6',0)){S.view='plan';store.set('view','plan');store.set('v6',1)}
 S.rv=store.get('rv',null);if(S.rv&&Date.now()-S.rv.start>S.rv.dur*1000+6*3600e3){S.rv=null;store.set('rv',null)}
 if(!store.get('v7',0)){if(!S.sel.includes(6))S.sel.push(6);store.set('sel',S.sel);if(!S.cust.chs.includes(6))S.cust.chs.push(6);store.set('cust',S.cust);S.view='plan';store.set('view','plan');store.set('v7',1)}
-if(!store.get('v8',0)){S.view='grammar';store.set('view','grammar');store.set('v8',1)}
-if(!NAV.some(n=>n[0]===S.view))S.view='plan';
+if(!store.get('v8',0)){store.set('v8',1)}
+if(!store.get('v9',0)){S.view='today';store.set('view','today');store.set('v9',1)}
+if(!['today','vocab','grammar','test','prog','practice','prep'].includes(S.view))S.view='today';
+
 paintCoins();paintPron();renderChips();render();
 </script>
 </body>
