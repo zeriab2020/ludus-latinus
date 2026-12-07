@@ -1,13 +1,14 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lūdus Latīnus</title>
+<meta name="claude:search" content="A racing-themed Latin practice app for the Lingua Latina textbook, chapters I to VI. Students drill vocabulary sheets, grammar study-guide parts with typed answers, verb paradigms, dictation and timed graded race tests, while a car drives along a track. A daily report tracks questions solved and review minutes per chapter.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Cinzel:wght@500;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Racing+Sans+One&family=Cinzel:wght@500;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 /* Layout: a single study column like a textbook page — running header with red rule, chapter tabs, one practice "slate" below. */
 :root{
@@ -17,6 +18,8 @@
   --display:'Cinzel','Trajan Pro',Georgia,serif;
   --latin:'Gentium Book Plus','Gentium Plus',Georgia,'Times New Roman',serif;
   --ui:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --race:'Racing Sans One','Arial Black',Impact,sans-serif;
+  --asphalt:#3b414b; --lanemark:rgba(255,255,255,.4);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#11151c; --surface:#1a2029; --sunk:#151a22; --ink:#e8ecf2; --muted:#9aa4b3; --line:#2b3341;
@@ -28,9 +31,9 @@
   --good:#52c58c; --good-soft:#15291f; --bad:#f0675c; --bad-soft:#2f1a19; color-scheme:dark;}
 
 *{box-sizing:border-box}
-[hidden]{display:none!important}
 html,body{margin:0}
 img{max-width:100%}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
 .wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
@@ -39,7 +42,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .latin{font-family:var(--latin)}
 
 /* running header */
-.runhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--accent);padding-bottom:8px}
+.runhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:14px;position:relative}
+.runhead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;border-radius:2px;background:repeating-conic-gradient(var(--ink) 0 25%,var(--surface) 0 50%) 0 0/8px 8px}
 .brand{font-family:var(--display);font-weight:700;letter-spacing:.08em;font-size:1.35rem;line-height:1.1;margin:0}
 .brand small{display:block;font-family:var(--ui);font-weight:400;letter-spacing:.02em;font-size:.82rem;color:var(--muted);margin-top:4px}
 .coins{display:inline-flex;align-items:center;gap:7px;background:var(--gold-soft);color:var(--gold);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.9rem;white-space:nowrap;transition:transform .2s}
@@ -48,7 +52,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .coins svg{width:20px;height:20px}
 
 /* chapters */
-.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 @media (max-width:600px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .chip{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .chip .cap{font-family:var(--display);font-weight:700;font-size:.78rem;letter-spacing:.1em;color:var(--muted)}
@@ -158,8 +162,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .model .m{font-family:var(--latin);font-size:1.2rem;font-weight:700;color:var(--good)}
 .model .row{margin:0}
 .pzscore{font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
-@media (max-width:480px){.stats{grid-template-columns:1fr 1fr}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
 .stat{background:var(--sunk);border-radius:10px;padding:12px}
 .stat b{display:block;font-family:var(--display);font-size:1.7rem;font-variant-numeric:tabular-nums}
 .stat span{font-size:.82rem;color:var(--muted)}
@@ -190,21 +193,211 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
 .foot .grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:4px}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* nav */
+.nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.nav::-webkit-scrollbar{display:none}
+.navb{flex:1 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:88px}
+.navb span{font-family:var(--latin);font-style:italic;font-weight:400;font-size:.76rem;color:var(--muted)}
+.navb.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.navb.on span{color:var(--surface);opacity:.75}
+.pbar{display:grid;gap:18px}
+
+/* race track */
+.track{position:relative;background:var(--asphalt);border-radius:10px;padding:6px 34px 6px 8px;margin:8px 0 18px;display:grid;gap:2px}
+.lane{position:relative;height:32px;background:repeating-linear-gradient(90deg,var(--lanemark) 0 14px,transparent 14px 28px) left bottom/100% 2px no-repeat}
+.lane:last-of-type{background:none}
+.car{position:absolute;bottom:2px;width:48px;height:24px;left:calc((100% - 48px)*var(--p));animation:drive .7s cubic-bezier(.2,.8,.3,1) both}
+.car svg{width:100%;height:100%;display:block}
+.car.pace{animation:none;transition:left .5s linear;opacity:.9}
+@keyframes drive{from{left:calc((100% - 48px)*var(--p0))}to{left:calc((100% - 48px)*var(--p))}}
+.flag{position:absolute;right:0;top:0;bottom:0;width:26px;border-radius:0 10px 10px 0;background:repeating-conic-gradient(#fff 0 25%,#151515 0 50%) 0 0/10px 10px}
+.track.big .lane{height:46px}
+.track.big .car{width:68px;height:34px;left:calc((100% - 68px)*var(--p))}
+.track.big .car{animation-name:drivebig}
+@keyframes drivebig{from{left:calc((100% - 68px)*var(--p0))}to{left:calc((100% - 68px)*var(--p))}}
+.cp{position:absolute;top:0;bottom:0;width:3px;background:var(--gold);opacity:.85;left:calc((100% - 68px)*var(--k) + 34px)}
+.lanelbl{position:absolute;left:6px;top:2px;font-size:.68rem;font-weight:700;color:#fff;opacity:.75;letter-spacing:.06em}
+.cplbl{display:grid;grid-template-columns:repeat(var(--nd,4),minmax(0,1fr));gap:6px;font-size:.78rem;color:var(--muted);margin-top:-12px;margin-bottom:14px;text-align:center}
+.cplbl b{display:block;color:var(--ink)}
+.paint{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.paint button{width:30px;height:30px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line)}
+.paint button.on{box-shadow:0 0 0 3px var(--ink)}
+
+/* plan */
+.planhead{display:grid;gap:6px;margin-bottom:4px}
+.racettl{font-family:var(--race);font-weight:400;font-size:1.6rem;letter-spacing:.02em;margin:0;line-height:1.1}
+.days{display:grid;grid-template-columns:repeat(var(--nd,4),minmax(0,1fr));gap:8px;margin-bottom:16px}
+.day{border:1.5px solid var(--line);background:var(--sunk);border-radius:10px;padding:8px 10px;text-align:left;display:grid;gap:2px;min-width:0}
+.day b{font-family:var(--race);font-weight:400;font-size:1.05rem;letter-spacing:.03em}
+.day span{font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.day.on{border-color:var(--accent);background:var(--tint)}
+@media (max-width:480px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}.days{gap:5px}.day{padding:6px 6px}.day b{font-size:.8rem}.day span{font-size:.7rem}.cplbl{font-size:.68rem}}
+.day b{white-space:nowrap}
+.day.done b::after{content:" \2713";color:var(--good)}
+.focus{background:var(--gold-soft);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.focus b{color:var(--gold);font-size:.78rem;letter-spacing:.08em}
+.focus ul{margin:6px 0 0;padding-left:18px}
+.dayttl{font-family:var(--display);margin:0;font-size:1.1rem;letter-spacing:.06em}
+.tasks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.task .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--surface);font-size:.9rem}
+.task.done .ck{background:var(--good);border-color:var(--good)}
+.task .tt{font-weight:700}
+.task .td{font-size:.84rem;color:var(--muted)}
+.task.exam{border:2px solid var(--accent);background:var(--tint)}
+.task .btn{min-height:40px;padding:8px 14px}
+.banner{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;background:var(--gold-soft);border-radius:10px;padding:8px 12px;font-size:.9rem;margin-bottom:14px}
+.banner .btn{min-height:38px;padding:6px 12px}
+
+/* prepositions */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media (max-width:560px){.rules{grid-template-columns:1fr}}
+.rule{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--sunk);min-width:0}
+.rule h3{margin:0 0 2px;font-family:var(--display);font-size:.95rem;letter-spacing:.06em}
+.rule p{margin:0 0 8px;font-size:.85rem;color:var(--muted)}
+.rule ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rule li{display:flex;gap:10px;align-items:baseline}
+.rule.acc h3{color:var(--gold)} .rule.abl h3{color:var(--accent)}
+.pw{border:0;background:none;padding:0;font-family:var(--latin);font-size:1.15rem;font-weight:700;min-width:4.4em;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.mnem{font-size:.95rem;margin:0 0 10px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--tint);border-radius:0 8px 8px 0}
+
+/* tests */
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.timer{font-family:var(--race);font-size:1.5rem;font-variant-numeric:tabular-nums;padding:2px 12px;border-radius:8px;background:var(--sunk)}
+.timer.low{background:var(--bad-soft);color:var(--bad)}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.preset{border:1.5px solid var(--line);border-radius:10px;padding:14px;background:var(--sunk);display:grid;gap:6px;align-content:start;text-align:left}
+.preset b{font-family:var(--race);font-weight:400;font-size:1.25rem}
+.preset span{font-size:.85rem;color:var(--muted)}
+.preset .gr{font-weight:700;color:var(--good)}
+.preset .btn{justify-self:start;min-height:40px;padding:8px 14px}
+.preset.final{border-color:var(--accent);background:var(--tint)}
+.cfg{display:grid;gap:10px;margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:10px}
+.cfg .lbl{font-weight:700;font-size:.85rem}
+.rulesl{text-align:left;max-width:460px;margin:12px auto;padding-left:20px}
+.podium{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.trophy{width:84px;height:84px}
+.place{font-family:var(--race);font-size:2.2rem;line-height:1}
+.grade{font-family:var(--race);font-size:4.2rem;line-height:1}
+.grade.A,.grade.B{color:var(--good)} .grade.C,.grade.D{color:var(--gold)} .grade.F{color:var(--bad)}
+.brk{display:grid;gap:4px;max-width:520px;margin:16px auto 0;text-align:left}
+.rev{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;text-align:left}
+.rev li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px 12px;border-radius:8px;background:var(--sunk)}
+.rev li.x{background:var(--bad-soft)}
+.rev .mk{font-weight:700;color:var(--good)} .rev li.x .mk{color:var(--bad)}
+.rev small{display:block;color:var(--muted)}
+details.more summary{cursor:pointer;font-weight:700;margin-top:14px}
+/* daily report */
+.today{display:flex;flex-wrap:wrap;gap:6px 18px;background:var(--sunk);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.today b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.today span{color:var(--muted);font-size:.85rem}
+.chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:150px;border-bottom:1px solid var(--line);padding-top:18px;margin-top:6px}
+.col{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;outline:none}
+.col i{display:block;width:100%;max-width:26px;background:var(--accent);border-radius:4px 4px 0 0;min-height:0}
+.col.zero i{background:none}
+.col .v{position:absolute;left:50%;transform:translateX(-50%);font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.col .tip{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);font-size:.75rem;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:2;pointer-events:none}
+.col:hover .tip,.col:focus .tip{display:block}
+.col:first-child .tip{left:0;transform:none}.col:last-child .tip{left:auto;right:0;transform:none}
+.xlbl{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:.66rem;color:var(--muted);text-align:center;margin-top:4px;line-height:1.2;font-variant-numeric:tabular-nums}
+.xlbl .td{color:var(--ink);font-weight:700}
+.repf{margin:4px 0 10px;max-width:100%;overflow-x:auto}
+/* grammar + vocabulary sections */
+.rthead{display:grid;gap:8px;background:var(--tint);border:1.5px solid var(--accent);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.rthead .big2{font-family:var(--race);font-size:1.5rem;line-height:1.1}
+.rthead .facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem}
+.rthead .facts b{font-variant-numeric:tabular-nums}
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;padding:2px}
+.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--muted)}
+.subnav button.on{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.parts{display:grid;gap:8px}
+.grp{font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--accent);margin:14px 0 2px}
+.partc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.partc .pt{font-family:var(--display);font-weight:700;letter-spacing:.06em;font-size:.95rem}
+.partc .pl{font-family:var(--latin);font-style:italic;color:var(--muted);font-size:.95rem}
+.partc .pd{font-size:.88rem}
+.partc .btn{grid-row:1 / span 3;grid-column:2;min-height:40px;padding:8px 14px}
+.partc.weak{border-color:var(--bad);background:var(--bad-soft)}
+.ptitle{font-family:var(--display);letter-spacing:.06em;margin:0;font-size:1.1rem}
+.platin{font-family:var(--latin);font-style:italic;margin:2px 0 0;font-size:1.1rem}
+.rules2{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--sunk);margin:14px 0;display:grid;gap:12px}
+.rules2 h4,.rows h4{margin:0;font-size:.8rem;letter-spacing:.08em;color:var(--accent)}
+.rq{display:grid;gap:6px}
+.rq .lab{font-weight:700}
+.cells{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.cells label{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--muted)}
+.rtin{font-family:var(--latin);font-size:1.15rem;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;width:100%}
+.rtin.sm{width:4.6em;text-align:center}
+.rtin.en{font-family:var(--ui);font-size:1rem}
+.rtin.ok{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:700}
+.rtin.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.ropts{display:flex;flex-wrap:wrap;gap:6px}
+.ropts button{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font-size:.92rem;text-align:left}
+.ropts button.on{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.ropts button.ok{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:700}
+.ropts button.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.rows{display:grid;gap:8px}
+.rtrow,.colh{display:grid;gap:8px;align-items:center}
+.colh{font-size:.75rem;color:var(--muted);font-weight:700}
+.rtrow .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.rtrow .w{font-family:var(--latin);font-size:1.2rem;font-weight:700;overflow-wrap:anywhere;min-width:0}
+.rtrow .w.en{font-family:var(--ui);font-size:1rem}
+.rtrow .w small{display:block;font-weight:400;font-size:.8rem;color:var(--muted);font-family:var(--ui)}
+.rtrow .ans{display:flex;align-items:center;gap:6px;min-width:0}
+.rtrow .ans span{font-family:var(--latin);color:var(--muted)}
+.rtrow .fixl{grid-column:2 / -1;font-size:.85rem;color:var(--bad);margin-top:-4px}
+.rtrow .fixl b{font-family:var(--latin);color:var(--good);font-size:1rem}
+.scoreline{font-weight:700;font-size:1.05rem;margin-top:12px}
+.pgrid{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center}
+.pgrid .h{font-size:.75rem;font-weight:700;color:var(--muted)}
+.pgrid .rl{font-weight:700;font-size:.85rem}
+.pgrid .rl small{display:block;font-weight:400;color:var(--muted)}
+.pgrid .fixl{grid-column:2 / -1;font-size:.8rem;color:var(--bad);margin-top:-2px}
+.vpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.vpick button{font-family:var(--latin);border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:1.05rem}
+.vpick button.on{border-color:var(--accent);background:var(--tint)}
+.vpick button.done::after{content:" \2713";color:var(--good);font-family:var(--ui)}
+.dict{display:grid;gap:8px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.dict .lab{font-size:.8rem;font-weight:700;color:var(--muted)}
+.dict .model{background:var(--good-soft);border-radius:8px;padding:8px 12px}
+.dict .wd{font-family:var(--latin);font-size:1.1rem}
+.dict .wd .bad{color:var(--bad);text-decoration:underline wavy}
+.d20{display:grid;gap:8px}
+.seg20{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.seg20 .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--surface)}
+.seg20.done .ck{background:var(--good);border-color:var(--good)}
+.seg20 .tt{font-weight:700}
+.seg20 .td{font-size:.84rem;color:var(--muted)}
+.seg20 .mbar{grid-column:2 / -1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.seg20 .mbar i{display:block;height:100%;background:var(--good)}
+.rvban{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:var(--surface);border-radius:10px;padding:8px 12px;margin-bottom:14px}
+.rvban b{font-family:var(--race);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.rvban .btn{min-height:36px;padding:6px 12px}
+.story .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.story p{font-family:var(--latin);font-size:1.25rem;line-height:1.8;margin:0}
+.vopts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+@media (max-width:480px){.rtrow .w{font-size:1.05rem}.rtin{font-size:1rem;padding:6px 7px}.rtin.sm{width:3.6em}.rtrow,.colh{gap:6px}}
+
+.repf button{padding:8px 10px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 
 <div class="wrap">
   <header class="runhead">
-    <h1 class="brand">LŪDUS LATĪNUS<small>Familia Rōmāna · vocabulary practice · Capitula I–V</small></h1>
+    <h1 class="brand">LŪDUS LATĪNUS<small>Grand Prix · Familia Rōmāna · Capitula I–VI</small></h1>
     <span class="coins" id="coins" title="Earn a coin for every right answer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".25"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/></svg><b id="coinN">0</b><span id="coinW">nummī</span></span>
   </header>
 
-  <div class="chips" id="chips"></div>
-  <p class="hintline">Tap chapters to choose which ones to practice. Pick one or mix them all.</p>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
 
-  <nav class="tabs" id="tabs" aria-label="Practice modes"></nav>
+  <div class="pbar" id="practiceBar">
+    <div class="chips" id="chips"></div>
+    <p class="hintline">Tap chapters to choose which ones to practice. Pick one or mix them all.</p>
+    <nav class="tabs" id="tabs" aria-label="Practice modes"></nav>
+  </div>
 
   <section class="slate" id="stage" aria-live="polite"></section>
 
@@ -222,8 +415,8 @@ const store={get(k,d){try{const v=localStorage.getItem('ludus_'+k);return v?JSON
   set(k,v){try{localStorage.setItem('ludus_'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- vocabulary ---------- */
-const CH={1:'Imperium Rōmānum',2:'Familia Rōmāna',3:'Puer Improbus',4:'Dominus et Servī',5:'Vīlla et Hortus'};
-const RN=['','I','II','III','IV','V'];
+const CH={1:'Imperium Rōmānum',2:'Familia Rōmāna',3:'Puer Improbus',4:'Dominus et Servī',5:'Vīlla et Hortus',6:'Via Latīna'};
+const RN=['','I','II','III','IV','V','VI'];
 const W=[];
 const N=(ch,la,gen,g,en,o={})=>W.push(Object.assign({ch,t:'n',la,gen,g,en},o));
 const A=(ch,la,form,en)=>W.push({ch,t:'a',la,form,en});
@@ -395,6 +588,41 @@ X(5,'cum','with','c'); X(5,'sine','without','c');
 X(5,'eōs','them (men, boys)','p'); X(5,'eās','them (women, girls)','p');
 X(5,'ablātīvus','ablative (form after in, cum, sine)','g');
 
+// Capitulum VI — Via Latīna
+N(6,'via','viae','f','road, street',{loc:1});
+N(6,'porta','portae','f','gate',{loc:1});
+N(6,'mūrus','mūrī','m','wall',{loc:1});
+N(6,'lectīca','lectīcae','f','litter (covered chair carried by bearers)',{loc:1});
+N(6,'lectīcārius','lectīcāriī','m','litter-bearer',{person:1});
+N(6,'saccus','saccī','m','sack, bag');
+N(6,'umerus','umerī','m','shoulder',{loc:1,on:1});
+N(6,'equus','equī','m','horse');
+N(6,'asinus','asinī','m','donkey');
+A(6,'longus','longus -a -um','long');
+V(6,'portat','portā',1,'carries','Carry!');
+V(6,'it','ī','irr','goes','Go!');
+X(6,'eunt','they go','vx');
+X(6,'quō','where to?','q'); X(6,'unde','where from?','q');
+X(6,'procul','far away','c');
+X(6,'ad','to, toward (+ accusative)','c'); X(6,'ante','in front of, before (+ accusative)','c');
+X(6,'apud','at the house of, near (+ accusative)','c'); X(6,'circum','around (+ accusative)','c');
+X(6,'inter','between, among (+ accusative)','c'); X(6,'per','through (+ accusative)','c');
+X(6,'post','behind, after (+ accusative)','c'); X(6,'prope','near (+ accusative)','c');
+X(6,'ab','from, away from (+ ablative; ā before a consonant)','c'); X(6,'ex','out of, from (+ ablative; ē before a consonant)','c');
+X(6,'āctīvum','active (the subject does it)','g'); X(6,'passīvum','passive (it is done to the subject)','g');
+X(6,'praepositiō','preposition','g');
+// words from his Quaestiō Grammatica II quiz and worksheets
+N(5,'fenestra','fenestrae','f','window',{loc:1});
+N(6,'nāsus','nāsī','m','nose');
+V(5,'sedet','sedē',2,'sits','Sit!');
+V(5,'complet','complē',2,'fills','Fill!');
+V(5,'dēlectat','dēlectā',1,'delights','Delight!');
+V(6,'timet','timē',2,'fears, is afraid of','Fear!');
+V(6,'scit','scī',4,'knows','Know!');
+N(2,'Cornēlius','','m','Cornelius',{name:1,hidden:1,person:1});
+N(6,'Līvia','','f','Livia',{name:1,hidden:1,person:1});
+N(6,'Gāius','','m','Gaius',{name:1,hidden:1,person:1});
+
 /* ---------- Pensum sentences (fill the blank) ---------- */
 const P=[
  [1,'Rōma in Itali__ est.','ā',['a','ā','ae'],'Rome is in Italy.'],
@@ -464,11 +692,30 @@ const P=[
  [5,'Hortus pulch__ est.','er',['er','ra','rum'],'The garden is beautiful.'],
  [5,'Rosa pulch__ est.','ra',['er','ra','rum'],'The rose is beautiful.'],
  [5,'Iūlia rosās am__.','at',['at','ant','et'],'Julia loves roses.'],
+ [6,'Iūlius ad vīll__ it.','am',['a','am','ā'],'Julius goes to the villa.'],
+ [6,'Mārcus ex hort__ venit.','ō',['us','um','ō'],'Marcus comes out of the garden.'],
+ [6,'Iūlius per port__ ambulat.','am',['a','am','ā'],'Julius walks through the gate.'],
+ [6,'Circum oppid__ est mūrus.','um',['um','ō','a'],'Around the town is a wall.'],
+ [6,'Via Latīna inter Rōmam et Tūscul__ est.','um',['um','ō','us'],'The Via Latina is between Rome and Tusculum.'],
+ [6,'Tūsculum nōn procul ā Rōm__ est.','ā',['a','am','ā'],'Tusculum is not far from Rome.'],
+ [6,'Iūlius ab oppid__ venit.','ō',['um','ō','us'],'Julius comes from the town.'],
+ [6,'Mārcus in hort__ ambulat.','um',['ō','um','us'],'Marcus walks into the garden.'],
+ [6,'Servus saccum in umer__ portat.','ō',['us','um','ō'],'The slave carries a sack on his shoulder.'],
+ [6,'Lectīcāriī dominum port__.','ant',['at','ant','ātur'],'The litter-bearers carry the master.'],
+ [6,'Saccus ā servō portā__.','tur',['t','tur','ntur'],'The sack is carried by the slave.'],
+ [6,'Servus ā domin__ verberātur.','ō',['us','um','ō'],'The slave is beaten by the master.'],
+ [6,'Servī ā dominō vocā__.','ntur',['tur','ntur','nt'],'The slaves are called by the master.'],
+ [6,'Iūlia ab Aemiliā vocā__.','tur',['t','tur','ntur'],'Julia is called by Aemilia.'],
+ [6,'__ it Iūlius? Ad vīllam.','Quō',['Quō','Unde','Ubi'],'Where is Julius going? To the villa.'],
+ [6,'__ venit Mārcus? Ex hortō.','Unde',['Quō','Unde','Ubi'],'Where is Marcus coming from? From the garden.'],
+ [6,'__ est Iūlia? In hortō.','Ubi',['Quō','Unde','Ubi'],'Where is Julia? In the garden.'],
+ [6,'Iūlius ad portam __.','it',['it','eunt','est'],'Julius goes to the gate.'],
+ [6,'Puerī ad portam __.','eunt',['it','eunt','sunt'],'The boys go to the gate.'],
 ];
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
-const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/^-/,'').trim();
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^-/,'').trim();
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const key=w=>w.ch+':'+w.la;
@@ -493,6 +740,11 @@ function forms(w){
 }
 const PLV={1:'ant',2:'ent',3:'unt',4:'iunt'},IMPL={1:'āte',2:'ēte',3:'ite',4:'īte'};
 const plv=w=>w.la.slice(0,-2)+PLV[w.c], impl=w=>w.la.slice(0,-2)+IMPL[w.c];
+const PASS={1:'ātur',2:'ētur',3:'itur',4:'ītur'},PASSPL={1:'antur',2:'entur',3:'untur',4:'iuntur'};
+const pas=w=>w.la.slice(0,-2)+PASS[w.c], paspl=w=>w.la.slice(0,-2)+PASSPL[w.c];
+const TRANSV=['pulsat','verberat','videt','vocat','audit','interrogat','salūtat','accūsat','portat','amat'];
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const abFor=w=>{const p=plain(w.la);return /^[aeiouh]/.test(p)&&!/^i[aeiou]/.test(p)?'ab':'ā'};
 function they(en){const ws=first(en).split(' ');let a=ws[0];
   if(a==='is')a='are';else if(a==='has')a='have';else if(/ies$/.test(a))a=a.replace(/ies$/,'y');
   else if(/(sh|ch|ss|x|o)es$/.test(a))a=a.slice(0,-2);else if(/s$/.test(a))a=a.slice(0,-1);
@@ -509,7 +761,8 @@ function detail(w){
   if(w.t==='v'){
     const c=w.c==='irr'?'irregular':`type [${w.c}]`;
     const more=(w.c!=='irr'&&maxCh()>=5)?`<br>They: <b>${plv(w)}</b> · command to many: <b>${impl(w)}!</b>`:'';
-    return `<b>${w.la}</b> = he/she ${first(w.en)} · ${c} verb<br>Command: <b>${w.imp}!</b> = “${w.ien}”`+more;
+    const pv=(w.c!=='irr'&&maxCh()>=6&&TRANSV.includes(w.la))?`<br>Passive: <b>${pas(w)}</b> · plural <b>${paspl(w)}</b>`:'';
+    return `<b>${w.la}</b> = he/she ${first(w.en)} · ${c} verb<br>Command: <b>${w.imp}!</b> = “${w.ien}”`+more+pv;
   }
   return POS[w.t]||'word';
 }
@@ -517,9 +770,22 @@ const short=w=>w.t==='n'?`${w.la}, ${w.gen} (${w.g}.)`:w.t==='a'?w.form:w.t==='v
 
 /* ---------- state ---------- */
 const LOG=store.get('log',[]);
-function logIt(mode,score,total){LOG.push({d:new Date().toISOString(),m:mode,ch:S.sel.slice().sort(),s:score,n:total});if(LOG.length>400)LOG.splice(0,LOG.length-400);store.set('log',LOG)}
-const S={sel:store.get('sel',[1,2,3,4,5]),mode:store.get('mode','cards'),pron:store.get('pron','classical'),
-  coins:store.get('coins',0),box:store.get('box',{}),dir:'la',sayMode:'read',drills:store.get('drills',null),sess:null};
+function logIt(mode,score,total,chs){LOG.push({d:new Date().toISOString(),m:mode,ch:(chs||S.sel).slice().sort(),s:score,n:total});if(LOG.length>800)LOG.splice(0,LOG.length-800);store.set('log',LOG)}
+const TESTS=store.get('tests',[]);
+const DAILY=store.get('daily',{});
+const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let lastAct=0;
+function rec(ch,ok,mode,kind){
+  const k=dkey(),D=DAILY[k]||(DAILY[k]={q:{},c:{},m:{},secs:0}),now=Date.now();
+  if(lastAct)D.secs+=Math.min(90,Math.max(0,Math.round((now-lastAct)/1000)));lastAct=now;
+  const c=String(ch??'?');
+  if(kind==='card')D.c[c]=(D.c[c]||0)+1;else{const a=D.q[c]||(D.q[c]=[0,0]);a[1]++;if(ok)a[0]++}
+  D.m[mode]=(D.m[mode]||0)+1;store.set('daily',DAILY);
+}
+const qCh=q=>q.ch??(q.w?q.w.ch:null)??(S.view==='prep'?'P':S.sel.length===1?S.sel[0]:'?');
+const S={sel:store.get('sel',[1,2,3,4,5,6]),mode:store.get('mode','cards'),pron:store.get('pron','classical'),
+  coins:store.get('coins',0),box:store.get('box',{}),dir:'la',sayMode:'read',drills:store.get('drills',null),sess:null,
+  view:store.get('view','plan'),task:null,planDay:null,prepTab:null,car:store.get('car','#d62828'),cust:store.get('cust',{chs:[1,2,3,4,5],prep:1,n:20}),tick:null,prev:{}};
 const box=w=>S.box[key(w)]||0;
 function setBox(w,v){S.box[key(w)]=Math.max(0,Math.min(3,v));store.set('box',S.box);renderChips()}
 const pool=()=>W.filter(w=>!w.hidden&&S.sel.includes(w.ch));
@@ -590,7 +856,8 @@ const DR=[
  {id:'gen',ch:2,label:'“of” -ī / -ae'},{id:'genpl',ch:2,label:'“of” -ōrum / -ārum'},
  {id:'acc',ch:3,label:'Object -um / -am'},{id:'verbend',ch:3,label:'Verb -at / -et / -it'},
  {id:'voc',ch:4,label:'Calling -e'},{id:'imp',ch:4,label:'Command form'},{id:'ind',ch:4,label:'Command → statement'},
- {id:'accpl',ch:5,label:'Many objects -ōs / -ās / -a'},{id:'cum',ch:5,label:'cum / sine + -ō / -ā'},{id:'plverb',ch:5,label:'They: -nt'},{id:'impl',ch:5,label:'Command to many: -te'}];
+ {id:'accpl',ch:5,label:'Many objects -ōs / -ās / -a'},{id:'cum',ch:5,label:'cum / sine + -ō / -ā'},{id:'plverb',ch:5,label:'They: -nt'},{id:'impl',ch:5,label:'Command to many: -te'},
+ {id:'pass',ch:6,label:'Passive -tur / -ntur'},{id:'prepend',ch:6,label:'Preposition + ending'}];
 const EX={
  gender:'-us words are usually masculine, -a feminine, -um neuter. Lands in -us like Aegyptus are feminine.',
  plural:'Plural: -us → -ī, -a → -ae, -um → -a.',
@@ -605,11 +872,13 @@ const EX={
  accpl:'Object, more than one (accusative plural): -us → -ōs, -a → -ās, -um → -a.',
  cum:'After cum (with) and sine (without), use the ablative: -us and -um → -ō, -a → -ā.',
  plverb:'They do it: [1] -at → -ant, [2] -et → -ent, [3] -it → -unt, [4] -it → -iunt.',
- impl:'Command to more than one person: [1] -āte, [2] -ēte, [3] -ite, [4] -īte.'};
+ impl:'Command to more than one person: [1] -āte, [2] -ēte, [3] -ite, [4] -īte.',
+ pass:'Passive = it is done to the subject. -at → -ātur, -et → -ētur, -it → -itur / -ītur. More than one: -antur, -entur, -untur, -iuntur. The doer goes after ā / ab in the ablative: ā dominō.',
+ prepend:'ad, ante, apud, circum, inter, per, post, prope + accusative (-um / -am). ab, cum, dē, ex, in, prō, sine + ablative (-ō / -ā). in + accusative = into.'};
 
 function drillQ(id,w){
   const f=w.t==='n'?forms(w):null, s=f&&f.s, L=`<span class="latin">${w.la}</span>`;
-  const base={kind:'mc',la:1,explain:EX[id]};
+  const base={kind:'mc',la:1,explain:EX[id],ch:w.ch};
   switch(id){
    case 'gender': if(w.t!=='n'||w.name)return null;
      return{...base,la:0,prompt:`Is ${L} masculine, feminine, or neuter?<small>${w.en}</small>`,opts:['masculine','feminine','neuter'],answer:G[w.g]};
@@ -638,6 +907,14 @@ function drillQ(id,w){
      return{...base,prompt:`<span class="latin">Puerī ___.</span><small>The boys ${they(w.en)} · from ${w.la}</small>`,opts:mkOpts(plv(w),[st+'ant',st+'ent',st+'unt',st+'iunt',w.la]),answer:plv(w)};}
    case 'impl': if(w.t!=='v'||w.c==='irr')return null;{const st=w.la.slice(0,-2);
      return{...base,prompt:`Tell all the boys “${w.ien}” — <span class="latin">Puerī, ___!</span>`,opts:mkOpts(impl(w),[st+'āte',st+'ēte',st+'ite',st+'īte',w.imp]),answer:impl(w)};}
+   case 'pass': if(!f||!w.person)return null;{
+     const ags=PEOPLE().filter(x=>x!==w&&x.la!==w.la),A=pick(ags),fa=forms(A),V=pick(W.filter(x=>TRANSV.includes(x.la))),vs=V.la.slice(0,-2);
+     const pl=!w.name&&Math.random()<.4,obj=pl?f.pl:w.la,objA=pl?f.accpl:f.acc,ans=pl?paspl(V):pas(V);
+     return{...base,prompt:`<span class="latin">${cap(A.la)} ${objA} ${V.la}.</span><small>Make it passive: say what is done to the ${pl?'subjects':'subject'}</small><span class="latin" style="display:block;margin-top:8px">${cap(obj)} ${abFor(A)} ${fa.abl} ___.</span>`,
+       opts:mkOpts(ans,[pas(V),paspl(V),V.la,plv(V)]),answer:ans};}
+   case 'prepend': if(!f||w.proper||!(w.loc||w.person))return null;{
+     const cands=PREP.filter(x=>x.who&&(x.who==='person'?w.person:w.loc));if(!cands.length)return null;const p=pick(cands),pw=prepWord(p,w),ans=p.c==='acc'?f.acc:f.abl;
+     return{...base,prompt:`<span class="latin">${pw} ___</span><small>${first(p.en)} ${w.name?w.la:'the '+first(w.en)} · from ${w.la}</small>`,opts:mkOpts(ans,[f.acc,f.abl,w.la,f.gen]),answer:ans};}
    case 'ind': if(w.t!=='v'||w.c==='irr')return null;{const st=w.la.slice(0,-2);
      return{...base,prompt:`“<span class="latin">${w.imp}!</span>” is a command. Which one means “he/she ${first(w.en)}”?`,opts:mkOpts(w.la,[st+'at',st+'et',st+'it']),answer:w.la};}
   }
@@ -646,6 +923,8 @@ function drillQ(id,w){
 function availDrills(){return DR.filter(d=>d.ch<=maxCh())}
 function activeDrills(){const av=availDrills().map(d=>d.id);const a=(S.drills||av).filter(id=>av.includes(id));return a.length?a:av}
 
+function sentQ([ch,s,a,o,en]){const i=s.indexOf('__'),end=i>0&&/\p{L}/u.test(s[i-1]);
+  return{kind:'mc',la:1,sent:s,end,prompt:'',opts:shuffle(o),answer:a,en,ch,explain:`<span class="full">${s.replace('__',a)}</span><br>${en}`}}
 /* ---------- session builders ---------- */
 function newSess(){
   const p=pool();
@@ -658,14 +937,11 @@ function newSess(){
     return{title:'Endings',qs:shuffle(qs),i:0,score:0,missed:[]};
   }
   if(S.mode==='pensum'){
-    const qs=shuffle(P.filter(r=>S.sel.includes(r[0]))).slice(0,10).map(([ch,s,a,o,en])=>{
-      const i=s.indexOf('__'),end=i>0&&/\p{L}/u.test(s[i-1]);
-      return{kind:'mc',la:1,sent:s,end,prompt:'',opts:shuffle(o),answer:a,en,explain:`<span class="full">${s.replace('__',a)}</span><br>${en}`};});
+    const qs=shuffle(P.filter(r=>S.sel.includes(r[0]))).slice(0,10).map(sentQ);
     return{title:'Pensum',qs,i:0,score:0,missed:[]};
   }
   if(S.mode==='say')return{deck:weighted(p,p.length),i:0,shown:false};
   if(S.mode==='pensa')return{ch:maxCh(),part:'A',paid:{}};
-  if(S.mode==='test')return{phase:'menu'};
   return{};
 }
 
@@ -686,7 +962,10 @@ const PZ={
  C:[['Quot nummī sunt in sacculō Iūliī?','In sacculō Iūliī decem nummī sunt.'],['Adestne Dāvus in scaenā prīmā?','Dāvus nōn adest, sed abest.'],['Quis Dāvum vocat?','Mēdus Dāvum vocat.'],['Quem Mēdus accūsat?','Mēdus Dāvum accūsat.'],['Estne sacculus Dāvī vacuus?','Sacculus Dāvī vacuus est.'],['Quid Iūlius pōnit in sacculō Dāvī?','Iūlius ūnum nummum in sacculō Dāvī pōnit.'],['Cūr Mēdus discēdit?','Mēdus discēdit, quia pecūniam dominī habet.'],['Cūr Mēdus Iūlium nōn audit?','Mēdus Iūlium nōn audit, quia abest.']]},
 5:{A:`Iūlius in vīll{ā} magn{ā} habitat. Vīlla Iūliī in Itali{ā} est. In vīllā est ātri{um} magnum. In ātri{ō} est impluvium; in impluvi{ō} est aqua.|In hort{ō} sunt multae ros{ae} et mult{a} līlia. Iūlia ros{ās} et līli{a} carpit. Iūlia rosās am{at}. Hortus pulch{er} est; rosa pulch{ra} est.|Mārcus cum Quīnt{ō} in hortō ambul{at}. Puerī rīd{ent}. Iūlius serv{ōs} vocat: “Ven{īte}, servī!” Servī ven{iunt}.`,
  B:`Familia Iūliī in magnā {vīllā} habitat. In vīllā est {hortus} magnus. In hortō sunt multae {rosae} et multa {līlia}.|In ātriō est {impluvium}. In {tēctō} est {compluvium}. {Aqua} in impluviō est. Iūlius in {cubiculō} dormit.|Iūlia rosās {carpit}, quia rosās {amat}. Mārcus {cum} Quīntō venit; Iūlia {sine} Mārcō est. Puerī in hortō {ambulant}. Hortus {pulcher} est.`,
- C:[['Ubi habitat Iūlius?','Iūlius in vīllā habitat.'],['Quid est in hortō?','In hortō sunt rosae et līlia.'],['Quid Iūlia carpit?','Iūlia rosās et līlia carpit.'],['Cūr Iūlia rosās carpit?','Iūlia rosās carpit, quia rosās amat.'],['Ubi est impluvium?','Impluvium in ātriō est.'],['Quid est in impluviō?','In impluviō aqua est.'],['Estne hortus pulcher?','Hortus pulcher est.'],['Num Mārcus sine Quīntō venit?','Mārcus nōn sine Quīntō, sed cum Quīntō venit.']]}
+ C:[['Ubi habitat Iūlius?','Iūlius in vīllā habitat.'],['Quid est in hortō?','In hortō sunt rosae et līlia.'],['Quid Iūlia carpit?','Iūlia rosās et līlia carpit.'],['Cūr Iūlia rosās carpit?','Iūlia rosās carpit, quia rosās amat.'],['Ubi est impluvium?','Impluvium in ātriō est.'],['Quid est in impluviō?','In impluviō aqua est.'],['Estne hortus pulcher?','Hortus pulcher est.'],['Num Mārcus sine Quīntō venit?','Mārcus nōn sine Quīntō, sed cum Quīntō venit.']]},
+6:{A:`Vīlla Iūliī nōn procul ab oppid{ō} Tūsculō est. Inter Rōm{am} et Tūscul{um} est via Latīna. Circum oppid{um} est mūr{us} magnus.|Iūlius ā Rōm{ā} ad vīll{am} it. Iūlius nōn ambulat: lectīcāriī domin{um} port{ant}. Dominus in lectīc{ā} port{ātur}.|Servus saccum in umer{ō} portat. Saccus ā serv{ō} port{ātur}. Quō it servus? Servus ad vīll{am} it. Unde venit? Ab oppid{ō}. Ante lectīc{am} it equ{us}; post lectīc{am} it asin{us}.`,
+ B:`Via Latīna inter Rōmam et Tūsculum est. {Circum} oppidum est mūrus. In mūrō est {porta}.|Iūlius in {lectīcā} est. {Lectīcāriī} dominum portant. Servus {saccum} in {umerō} portat. Dominus {equum} habet, servus {asinum}.|{Quō} it Iūlius? Ad vīllam. {Unde} venit? Ab oppidō. Tūsculum nōn {procul} ā Rōmā est. Iūlius {per} portam it. Puerī ad portam {eunt}.`,
+ C:[['Quō it Iūlius?','Iūlius ad vīllam it.'],['Unde venit Iūlius?','Iūlius ab oppidō venit.'],['Ambulatne Iūlius?','Iūlius nōn ambulat, sed in lectīcā portātur.'],['Quī dominum portant?','Lectīcāriī dominum portant.'],['Quid servus in umerō portat?','Servus saccum in umerō portat.'],['Estne Tūsculum procul ā Rōmā?','Tūsculum nōn procul ā Rōmā est.'],['Quid est circum oppidum?','Circum oppidum mūrus est.'],['Num “portātur” āctīvum est?','“Portātur” nōn āctīvum, sed passīvum est.']]}
 };
 const PZINFO={A:'Write the missing endings. Press Enter to jump to the next blank.',B:'Write the missing words. Tap a word in the box to fill the blank you are on.',C:'Answer each question in Latin with a full sentence. Then check the model answer.'};
 function paraHTML(txt,part){
@@ -721,6 +1000,7 @@ function pzCheck(){
     const a=g.dataset.a,v=g.value.trim(),nx=g.nextElementSibling;
     if(nx&&nx.classList.contains('fix'))nx.remove();
     g.classList.remove('ok','no');
+    if(v&&!g.dataset.c){g.dataset.c=1;rec(z.ch,plain(v)===plain(a),'pensa')}
     if(plain(v)===plain(a)&&v){g.value=a;g.classList.add('ok');g.readOnly=true;ok++;
       const k=z.ch+z.part+gaps.indexOf(g);if(!z.paid[k]){z.paid[k]=1;addCoin()}}
     else{g.classList.add('no');if(v){const f=document.createElement('span');f.className='fix';f.textContent=a;g.after(f)}}
@@ -736,20 +1016,605 @@ document.addEventListener('keydown',e=>{
 let lastGap=null;
 document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('gap'))lastGap=e.target});
 
+
+/* ---------- race graphics ---------- */
+const CAR=`<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M3 12h7v2H8v6H6v-6H3z" fill="#222"/><path d="M5 24 9 15q2-4 7-4l18-1q6 0 10 4l8 2q6 1 7 4l1 4z" fill="currentColor"/><path d="M17 13.4 29.5 13v3.4H15z" fill="#cfe6ff"/><path d="M31.5 13 39 13.3q2.5.8 4 3.1H31.5z" fill="#cfe6ff"/><circle cx="37" cy="20" r="3.3" fill="#fff"/><circle cx="16" cy="24" r="5.2" fill="#1d1d1d"/><circle cx="16" cy="24" r="2.1" fill="#c9c9c9"/><circle cx="48" cy="24" r="5.2" fill="#1d1d1d"/><circle cx="48" cy="24" r="2.1" fill="#c9c9c9"/></svg>`;
+const PAINT=['#d62828','#1f6feb','#1d9a55','#f2b705','#e8590c','#7b2cbf'];
+function track(id,frac,o={}){
+  const p=Math.max(0,Math.min(1,frac)),p0=S.prev[id]??p;S.prev[id]=p;
+  const cps=(o.cps||[]).map(k=>`<span class="cp" style="--k:${k}"></span>`).join('');
+  const pace=o.pace!=null?`<div class="lane"><span class="lanelbl">PACE CAR</span><span class="car pace" id="paceCar" style="--p:${o.pace};color:#c8ccd2">${CAR}</span></div>`:'';
+  return `<div class="track${o.big?' big':''}" role="img" aria-label="Race progress ${Math.round(p*100)}%"><div class="lane">${cps}${o.pace!=null?'<span class="lanelbl">YOU</span>':''}<span class="car" style="--p0:${p0};--p:${p};color:${S.car}">${CAR}</span></div>${pace}<span class="flag"></span></div>`;
+}
+const TROPHY=c=>`<svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v10a14 14 0 0 1-28 0z" fill="${c}"/><path d="M18 12H9v4a10 10 0 0 0 10 10M46 12h9v4a10 10 0 0 1-10 10" fill="none" stroke="${c}" stroke-width="4"/><rect x="29" y="31" width="6" height="12" fill="${c}"/><rect x="20" y="43" width="24" height="6" rx="2" fill="${c}"/><rect x="16" y="49" width="32" height="7" rx="2" fill="${c}"/></svg>`;
+function place(pct){
+  if(pct>=90)return{t:'1st place!',c:'#e0a100'};
+  if(pct>=80)return{t:'2nd place!',c:'#9aa3ad'};
+  if(pct>=70)return{t:'3rd place',c:'#b06a2b'};
+  return{t:'Pit stop — race again!',c:null};
+}
+const gradeOf=p=>p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':'F';
+const mmss=x=>{x=Math.max(0,Math.ceil(x));return `${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`};
+const rangeLbl=chs=>{const c=chs.slice().sort((a,b)=>a-b);const run=c.every((v,i)=>i===0||v===c[i-1]+1);return 'Cap. '+(c.length>1&&run?`${RN[c[0]]}–${RN[c[c.length-1]]}`:c.map(x=>RN[x]).join(', '))};
+
+/* ---------- prepositions ---------- */
+const PREP=[
+ {la:'ad',c:'acc',en:'to, toward',who:'place'},
+ {la:'ante',c:'acc',en:'in front of, before',who:'place'},
+ {la:'apud',c:'acc',en:'at the house of, near',who:'person'},
+ {la:'circum',c:'acc',en:'around',who:'place'},
+ {la:'inter',c:'acc',en:'between, among'},
+ {la:'per',c:'acc',en:'through',who:'place'},
+ {la:'post',c:'acc',en:'behind, after',who:'place'},
+ {la:'prope',c:'acc',en:'near',who:'place'},
+ {la:'ab',alt:'ā',c:'abl',en:'from, away from',who:'place'},
+ {la:'cum',c:'abl',en:'with',who:'person'},
+ {la:'dē',c:'abl',en:'down from, about',who:'place'},
+ {la:'ex',alt:'ē',c:'abl',en:'out of, from',who:'place'},
+ {la:'in',c:'abl',en:'in, on'},
+ {la:'prō',c:'abl',en:'in front of, for',who:'place'},
+ {la:'sine',c:'abl',en:'without',who:'person'}];
+const CASEOPT={acc:'+ accusative (-um / -am)',abl:'+ ablative (-ō / -ā)'};
+const PLACES=()=>W.filter(w=>w.t==='n'&&w.loc&&!w.proper&&forms(w)&&w.la!=='imperium'&&w.la!=='capitulum'&&w.la!=='familia');
+const PEOPLE=()=>W.filter(w=>w.t==='n'&&w.person&&forms(w)&&w.la!=='mamma');
+const INTO=['vīlla','hortus','ātrium','peristȳlum','cubiculum','oppidum','īnsula','fluvius','ōceanus'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const prepWord=(p,w)=>p.alt&&!/^[aeiouh]/.test(plain(w.la))?p.alt:p.la;
+function prepQ(kind){
+  const base={kind:'mc',cat:'prep',ch:'P'};
+  if(kind==='case'){const p=pick(PREP);
+    return{...base,la:0,prompt:`<span class="latin">${p.la}${p.alt?' / '+p.alt:''}</span> (${p.en}) — which form comes after it?`,opts:[CASEOPT.acc,CASEOPT.abl],answer:CASEOPT[p.c],explain:`${p.la} takes the ${p.c==='acc'?'accusative':'ablative'}.${p.la==='in'?' (in + accusative means “into”.)':''} Remember SID PACE for the ablative ones.`}}
+  if(kind==='mean'){const p=pick(PREP);
+    return{...base,la:0,prompt:`What does <span class="latin">${p.la}</span> mean?`,opts:mkOpts(p.en,PREP.filter(x=>x!==p&&x.en.split(',')[0]!==p.en.split(',')[0]).map(x=>x.en)),answer:p.en,explain:`<b>${p.la}</b> = ${p.en} · takes the ${p.c==='acc'?'accusative':'ablative'}`}}
+  if(kind==='into'){const ws=W.filter(w=>INTO.includes(w.la)),w=pick(ws),f=forms(w),mv=Math.random()<.5,sub=pick(['Mārcus','Iūlia','Quīntus','Aemilia']);
+    const ans=mv?f.acc:f.abl,verb=mv?pick(['ambulat','venit']):pick(['est','dormit','cantat']);
+    const vEn={ambulat:'walks',venit:'comes',est:'is',dormit:'sleeps',cantat:'sings'}[verb];
+    return{...base,prompt:`<span class="latin">${sub} in ___ ${verb}.</span><small>${sub} ${vEn} ${mv?'into':'in'} the ${first(w.en)}</small>`,opts:mkOpts(ans,[f.acc,f.abl,w.la,f.gen]),answer:ans,
+      explain:`in + accusative = <b>into</b> (moving): in ${f.acc}. in + ablative = <b>in</b> (staying): in ${f.abl}.`}}
+  const p=pick(PREP.filter(x=>x.who)),w=pick(p.who==='person'?PEOPLE():PLACES()),f=forms(w),pw=prepWord(p,w);
+  const ans=p.c==='acc'?f.acc:f.abl,who=w.name?w.la:'the '+first(w.en);
+  return{...base,prompt:`<span class="latin">${pw} ___</span><small>${first(p.en)} ${who} · from ${w.la}</small>`,opts:mkOpts(ans,[f.acc,f.abl,w.la,f.gen]),answer:ans,
+    explain:`${pw} + ${p.c==='acc'?'accusative':'ablative'}: <span class="latin">${pw} ${ans}</span>`};
+}
+function prepQs(n){return shuffle(Array.from({length:n},(_,i)=>['case','mean','form','form','into'][i%5])).map(prepQ)}
+function prepSess(){return{title:'Praepositiōnēs',scope:'15 prepositions',logm:'prep',logch:[],qs:prepQs(10),i:0,score:0,missed:[]}}
+function rulesHTML(){
+  const li=p=>`<li><button class="pw" data-say="${p.la}">${p.alt?p.alt+' / '+p.la:p.la}</button><span>${p.en}</span></li>`;
+  return `<div class="rules">
+   <div class="rule acc"><h3>+ ACCUSATIVE</h3><p>-um / -am · <span class="latin">ad vīllam, per hortum</span></p><ul>${PREP.filter(p=>p.c==='acc').map(li).join('')}</ul></div>
+   <div class="rule abl"><h3>+ ABLATIVE</h3><p>-ō / -ā · <span class="latin">ex hortō, cum Iūliā</span></p><ul>${PREP.filter(p=>p.c==='abl').map(li).join('')}</ul></div></div>
+  <p class="mnem"><b>SID PACE</b> remembers the ablative ones: <span class="latin">Sine, In, Dē, Prō, Ā/ab, Cum, Ē/ex</span>. Everything else here takes the accusative.</p>
+  <p class="mnem"><b>in</b> has two jobs: <span class="latin">in hortō</span> = in the garden (staying, ablative). <span class="latin">in hortum</span> = into the garden (moving, accusative).</p>
+  <p class="mnem"><b>ā or ab? ē or ex?</b> Use <span class="latin">ab, ex</span> before a vowel or h: <span class="latin">ab ōstiō, ex ātriō</span>. Use <span class="latin">ā, ē</span> before other letters: <span class="latin">ā vīllā, ē cubiculō</span>.</p>
+  <p class="note">Tap a word to hear it.</p>`;
+}
+function prepHTML(){
+  if(!S.prepTab)S.prepTab=LOG.some(l=>l.m==='prep')?'prac':'learn';
+  const t=S.prepTab;
+  const seg=`<div class="seg"><button class="${t==='learn'?'on':''}" data-ptab="learn">Learn the rules</button><button class="${t==='prac'?'on':''}" data-ptab="prac">Practice</button></div>`;
+  if(t==='learn')return `<div class="pzbar">${seg}<h2 class="pzttl" style="margin:0">PRAEPOSITIŌNĒS</h2></div>${rulesHTML()}<div class="row"><button class="btn primary grow" data-ptab="prac">Start practice</button></div>`;
+  return `<div class="pzbar">${seg}</div>`+roundHTML();
+}
+
+/* ---------- 5-day plan: one chapter per day ---------- */
+const T=(t,chs,title,d,o={})=>Object.assign({t,chs,title,d},o);
+const PLAN_START=store.get('planStart','2026-11-23');
+function chDay(c,extra=[]){const r=RN[c];return[
+  T('cards',[c],`Flashcards · Cap. ${r}`,'Go through every card'),T('say',[c],`Say it · Cap. ${r}`,'Read every word out loud'),
+  T('quiz',[c],`Quiz · Cap. ${r}`,'Score 80% or better',{need:.8}),T('endings',[c],`Endings · Cap. ${r}`,'Score 80% or better',{need:.8}),
+  T('pensa',[c],`Pēnsum A & B · Cap. ${r}`,'80% on both parts',{need:.8,parts:'AB'}),T('pensum',[c],`Quick fill · Cap. ${r}`,'Score 80% or better',{need:.8}),
+  ...extra,T('test',[c],`Cap. ${r} race test`,`20 questions · 12 minutes · pass with 80%`,{key:'c'+c})]}
+const DAYS=[
+ {ch:1,short:'Cap. I',title:'Capitulum I · Imperium Rōmānum',mins:45,
+  focus:['Gender: -us masculine, -a feminine, -um neuter','Plural: -us → -ī, -a → -ae, -um → -a','in + place: in Italiā, in oppidō','Questions: ubi? quid? -ne? num?'],tasks:chDay(1)},
+ {ch:2,short:'Cap. II',title:'Capitulum II · Familia Rōmāna',mins:45,
+  focus:['“of” forms: -us → -ī, -a → -ae (fīlius Iūliī, domina Syrae)','“of” many: -ōrum, -ārum (dominus servōrum, domina ancillārum)','Who? quis, quae · Whose? cuius · How many? quot','-que = et · meus, tuus'],tasks:chDay(2)},
+ {ch:3,short:'Cap. III',title:'Capitulum III · Puer Improbus',mins:45,
+  focus:['Object form: -us → -um, -a → -am (Mārcum, Iūliam)','Verbs: -at, -et, -it (cantat, rīdet, dormit)','eum, eam, mē, tē · quem? quam?','cūr? … quia …'],tasks:chDay(3)},
+ {ch:4,short:'Cap. IV',title:'Capitulum IV · Dominus et Servī',mins:45,
+  focus:['Calling someone: -us → -e (Mēde! domine!), -ius → -ī (Iūlī!)','Commands: vocā! tacē! pōne! venī!','adest / abest · habet · numbers ūnus to decem','eius, suus'],tasks:chDay(4)},
+ {ch:5,short:'Cap. V + Final',title:'Capitulum V · Vīlla et Hortus + Final exam',mins:70,
+  focus:['More than one object: servōs, rosās, līlia','They: vocant, vident, pōnunt, veniunt · Commands to many: vocāte! venīte!','Prepositions: ad, per, post … + accusative · ab, cum, ex, sine … + ablative','Finish with the final exam on all five chapters'],
+  tasks:[...chDay(5,[T('prep',[],'Praepositiōnēs practice','Read the rules, then score 80% or better',{need:.8})]),
+   T('test',[1,2,3,4,5],'Final exam · Cap. I–V','40 questions · 25 minutes · pass with 80%',{key:'final'})]},
+ {ch:6,date:'2026-12-01',short:'Cap. VI',title:'Capitulum VI · Via Latīna',mins:55,
+  focus:['Prepositions: ad, per, circum, inter … + accusative · ab, ex, cum, sine … + ablative','Quō? (where to) · Unde? (where from) · Ubi? (where)','it / eunt (goes / they go)','Passive: vocat → vocātur (is called), vocant → vocantur · the doer after ā / ab: ā dominō'],
+  tasks:chDay(6,[T('prep',[],'Praepositiōnēs review','Two rounds at 80% or better',{need:.8,times:2})])}];
+const PRESETS={
+ c1:{key:'c1',title:'Cap. I race test',chs:[1],prep:0,n:20,mins:12},
+ c2:{key:'c2',title:'Cap. II race test',chs:[2],prep:0,n:20,mins:12},
+ c3:{key:'c3',title:'Cap. III race test',chs:[3],prep:0,n:20,mins:12},
+ c4:{key:'c4',title:'Cap. IV race test',chs:[4],prep:0,n:20,mins:12},
+ c5:{key:'c5',title:'Cap. V race test',chs:[5],prep:1,n:20,mins:12},
+ final:{key:'final',title:'Final exam',chs:[1,2,3,4,5],prep:1,n:40,mins:25},
+ c6:{key:'c6',title:'Cap. VI race test',chs:[6],prep:1,n:20,mins:12}};
+const ND=DAYS.length;
+function dayDate(i){const ds=DAYS[i]&&DAYS[i].date;const [y,m,d]=(ds||PLAN_START).split('-').map(Number);return new Date(y,m-1,ds?d:d+i)}
+function planIndexFor(date){const k=dkey(date);return DAYS.findIndex((_,i)=>dkey(dayDate(i))===k)}
+function todayIdx(){return planIndexFor(new Date())}
+const sameSet=(a,b)=>a.slice().sort().join()===b.slice().sort().join();
+function taskLogs(t){
+  if(t.t==='pensa')return LOG.filter(l=>/^pensa-[AB]/.test(l.m)&&l.m.endsWith(String(t.chs[0])));
+  if(t.t==='prep')return LOG.filter(l=>l.m==='prep');
+  return LOG.filter(l=>l.m===t.t&&sameSet(l.ch,t.chs));
+}
+function taskDone(t){
+  if(t.t==='test')return TESTS.some(x=>x.key===t.key&&x.pct>=80);
+  if(t.t==='pensa')return t.parts.split('').every(p=>LOG.some(l=>l.m==='pensa-'+p+t.chs[0]&&l.s/l.n>=t.need));
+  return taskLogs(t).filter(l=>!t.need||l.s/l.n>=t.need).length>=(t.times||1);
+}
+function taskBest(t){
+  const ps=t.t==='test'?TESTS.filter(x=>x.key===t.key).map(x=>x.pct):(t.need?taskLogs(t).map(l=>Math.round(l.s/l.n*100)):[]);
+  return ps.length?Math.max(...ps):null;
+}
+function curDay(){const t=dkey();let c=0;DAYS.forEach((_,i)=>{if(dkey(dayDate(i))<=t)c=i});return c}
+const bestTest=k=>TESTS.filter(x=>x.key===k).sort((a,b)=>b.pct-a.pct)[0];
+const shortDate=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+function planHTML(){
+  const total=DAYS.reduce((a,d)=>a+d.tasks.length,0),done=DAYS.reduce((a,d)=>a+d.tasks.filter(taskDone).length,0);
+  const ti=todayIdx(),cd=curDay(),sd=S.planDay??cd,D=DAYS[sd],fin=bestTest('final');
+  const behind=DAYS.slice(0,Math.min(cd,ND)).map((d,i)=>({i,left:d.tasks.filter(t=>!taskDone(t)).length})).filter(x=>x.left);
+  const todayTxt=ti>=0?`Today: <b>Day ${ti+1} · ${DAYS[ti].short}</b>`:dkey()<dkey(dayDate(0))?`Starts ${shortDate(dayDate(0))}`:`Next up: <b>Day ${cd+1} · ${DAYS[cd].short}</b>`;
+  const head=`<div class="planhead"><h2 class="racettl">The ${ND}-Day Grand Prix</h2>
+    <div class="meta"><span>${done===total?'Race finished. Optimē!':todayTxt}</span><span>${done} of ${total} tasks done</span></div></div>
+    ${track('plan',done/total,{big:1,cps:DAYS.slice(1).map((_,i)=>(i+1)/ND)})}
+    <div class="cplbl" style="--nd:${ND}">${DAYS.map((d,i)=>`<span><b>Day ${i+1}</b>${d.short}</span>`).join('')}</div>`;
+  const days=`<div class="days" style="--nd:${ND}">${DAYS.map((d,i)=>{const n=d.tasks.filter(taskDone).length;
+    return `<button class="day${i===sd?' on':''}${n===d.tasks.length?' done':''}" data-day="${i}" aria-pressed="${i===sd}"><b>DAY ${i+1}</b><span>${i===ti?'Today':dayDate(i).toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}</span><span>${n}/${d.tasks.length}</span></button>`}).join('')}</div>`;
+  const warn=behind.length&&sd===cd?`<div class="banner"><span>Still open from earlier: ${behind.map(x=>`<b>Day ${x.i+1}</b> (${x.left} left)`).join(', ')}</span><button class="btn" data-day="${behind[0].i}">Open Day ${behind[0].i+1}</button></div>`:'';
+  const tasks=`<ul class="tasks">${D.tasks.map((t,i)=>{const ok=taskDone(t),b=taskBest(t);
+    return `<li class="task${ok?' done':''}${t.t==='test'?' exam':''}"><span class="ck">${ok?'✓':''}</span><div><div class="tt">${t.title}</div><div class="td">${t.d}${b!=null?` · best ${b}%`:''}</div></div><button class="btn${ok?'':' primary'}" data-task="${sd}:${i}">${ok?'Again':'Go'}</button></li>`}).join('')}</ul>`;
+  const paint=`<div class="paint" role="group" aria-label="Car color"><span>Paint your car:</span>${PAINT.map(c=>`<button style="background:${c}" class="${S.car===c?'on':''}" data-car="${c}" aria-label="Car color"></button>`).join('')}</div>`;
+  return `${head}${days}${warn}<div class="focus"><b>KNOW BY THE END OF DAY ${sd+1}</b><ul>${D.focus.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+   <h3 class="dayttl">Day ${sd+1} · ${D.title}</h3><p class="note">${shortDate(dayDate(sd))}${sd===ti?' (today)':''} · about ${D.mins} minutes</p>${tasks}
+   ${fin?`<p class="note" style="margin-top:14px">Final exam best: <b>${fin.grade} · ${fin.pct}%</b></p>`:''}<div class="row">${paint}</div>`;
+}
+function startTask(d,i){
+  const t=DAYS[d].tasks[i];stopTimer();S.task={d,i};S.sess=null;S.prev={};
+  if(t.t==='test'){S.view='test';S.sess={phase:'ready',cfg:PRESETS[t.key]}}
+  else if(t.t==='prep'){S.view='prep';S.prepTab=LOG.some(l=>l.m==='prep')?'prac':'learn'}
+  else{S.view='practice';S.mode=t.t;S.sel=t.chs.slice();store.set('sel',S.sel);store.set('mode',S.mode);
+    if(t.t==='endings'){S.drills=DR.filter(x=>t.chs.includes(x.ch)).map(x=>x.id);store.set('drills',S.drills)}
+    if(t.t==='pensa'){const part=t.parts.split('').find(p=>!LOG.some(l=>l.m==='pensa-'+p+t.chs[0]&&l.s/l.n>=t.need))||'A';S.sess={ch:t.chs[0],part,paid:{}}}}
+  store.set('view',S.view);render();window.scrollTo(0,0);
+}
+function taskBanner(){
+  if(!S.task||S.view==='plan'||S.view==='prog')return '';
+  const t=DAYS[S.task.d].tasks[S.task.i],ok=taskDone(t);
+  return `<div class="banner"><span><b>Day ${S.task.d+1}:</b> ${t.title} — ${ok?'<b style="color:var(--good)">done ✓</b>':t.d}</span><button class="btn${ok?' good':''}" data-act="toplan">Back to plan</button></div>`;
+}
+
+/* ---------- race tests ---------- */
+function stopTimer(){if(S.tick){clearInterval(S.tick);S.tick=null}}
+function buildTest(cfg){
+  const chs=cfg.chs,mx=Math.max(...chs),words=W.filter(w=>!w.hidden&&chs.includes(w.ch));
+  const nP=cfg.prep?Math.round(cfg.n*(chs.length===1?.3:.2)):0,r=cfg.n-nP,nV=Math.round(r*.4),nE=Math.round(r*.3),nS=r-nV-nE;
+  const tag=(q,cat,ch)=>Object.assign(q,{cat,ch});
+  const out=[],used=new Set();
+  weighted(words,nV).forEach(w=>{used.add(w);out.push(tag(quizQ(w,words),'vocab',w.ch))});
+  let dr=DR.filter(d=>chs.includes(d.ch));if(!dr.length)dr=DR.filter(d=>d.ch<=mx);
+  const dw=W.filter(w=>chs.includes(w.ch)||(w.name&&w.ch<=mx));
+  const lists=dr.map(d=>shuffle(dw).map(w=>{const q=drillQ(d.id,w);return q&&tag(q,'endings',d.ch)}).filter(Boolean)).filter(l=>l.length);
+  let k=0,e=0;while(e<nE&&lists.some(l=>l.length)){const l=lists[k%lists.length];if(l.length){out.push(l.pop());e++}k++}
+  const sents=shuffle(P.filter(x=>chs.includes(x[0]))).slice(0,nS).map(x=>tag(sentQ(x),'sent',x[0]));out.push(...sents);
+  if(nP)out.push(...prepQs(nP));
+  const rest=shuffle(words.filter(w=>!used.has(w)));
+  while(out.length<cfg.n&&rest.length){const w=rest.pop();out.push(tag(quizQ(w,words),'vocab',w.ch))}
+  return shuffle(out).slice(0,cfg.n);
+}
+function startTest(cfg){
+  stopTimer();S.prev={};
+  S.sess={phase:'run',cfg,qs:buildTest(cfg),i:0,start:Date.now(),limit:cfg.mins*60};
+  S.tick=setInterval(()=>{const s=S.sess;if(!s||s.phase!=='run'){stopTimer();return}
+    const used=(Date.now()-s.start)/1000,left=s.limit-used,el=$('#tmr'),pc=$('#paceCar');
+    if(el){el.textContent=mmss(left);el.classList.toggle('low',left<=60)}
+    if(pc)pc.style.setProperty('--p',Math.min(1,used/s.limit));
+    if(left<=0)finishTest(true)},500);
+  render();
+}
+function testAnswer(val){
+  const s=S.sess;if(!s||s.phase!=='run')return;const q=s.qs[s.i];
+  q.picked=val;
+  q.ok=val==null?false:q.kind==='type'?W.filter(x=>!x.hidden&&x.en===q.w.en).some(x=>plain(x.la)===plain(val)):val===q.answer;
+  s.i++;s.confirm=0;
+  if(s.i>=s.qs.length)finishTest(false);else render();
+}
+function finishTest(timeUp){
+  const s=S.sess;if(!s||s.phase!=='run')return;stopTimer();
+  s.qs.forEach(q=>{if(q.picked===undefined){q.picked=null;q.ok=false}});
+  const score=s.qs.filter(q=>q.ok).length,n=s.qs.length,pct=Math.round(score/n*100);
+  s.secs=Math.min(s.limit,Math.round((Date.now()-s.start)/1000));s.timeUp=timeUp;s.score=score;s.pct=pct;s.grade=gradeOf(pct);s.phase='done';
+  lastAct=Date.now();s.qs.forEach(q=>{if(q.picked!==null)rec(q.ch,q.ok,'test')});DAILY[dkey()].secs+=s.secs;lastAct=Date.now();store.set('daily',DAILY);
+  s.qs.forEach(q=>{if(q.cat==='vocab'&&q.w)S.box[key(q.w)]=Math.max(0,Math.min(3,q.ok?box(q.w)+1:0))});store.set('box',S.box);
+  S.coins+=score;store.set('coins',S.coins);paintCoins();renderChips();
+  const cats={};s.qs.forEach(q=>{const c=cats[q.cat]||(cats[q.cat]=[0,0]);c[1]++;if(q.ok)c[0]++});
+  TESTS.push({d:new Date().toISOString(),key:s.cfg.key,title:s.cfg.title,scope:rangeLbl(s.cfg.chs)+(s.cfg.prep?' + Prep.':''),n,score,pct,grade:s.grade,secs:s.secs,limit:s.limit,timeUp,cats});
+  if(TESTS.length>150)TESTS.splice(0,TESTS.length-150);store.set('tests',TESTS);
+  render();window.scrollTo(0,0);
+}
+const CATN={vocab:'Vocabulary',endings:'Endings',sent:'Sentences',prep:'Prepositions'};
+const qText=q=>q.sent?q.sent.replace('__','___'):q.prompt.replace(/<small>/g,' — ').replace(/<[^>]+>/g,'');
+const aText=(q,a)=>a==null?'(skipped)':(q.sent&&q.end?'-'+a:a);
+function testHTML(){
+  const s=S.sess;
+  if(s.phase==='pick'){
+    const card=k=>{const c=PRESETS[k],b=bestTest(k);return `<div class="preset${k==='final'?' final':''}"><b>${c.title}</b><span>${rangeLbl(c.chs)}${c.prep?' + Praepositiōnēs':''}</span><span>${c.n} questions · ${c.mins} minutes</span>${b?`<span class="gr">Best: ${b.grade} · ${b.pct}%</span>`:'<span>Not raced yet</span>'}<button class="btn primary" data-tpreset="${k}">Race</button></div>`};
+    const cu=S.cust;
+    return `<h2 class="racettl" style="margin-bottom:12px">Race tests</h2><div class="presets">${Object.keys(PRESETS).map(card).join('')}</div>
+    <div class="cfg"><span class="lbl">Build your own race</span>
+      <div class="drills" style="margin:0">${[1,2,3,4,5,6].map(c=>`<button class="dchip${cu.chs.includes(c)?' on':''}" data-tch="${c}" aria-pressed="${cu.chs.includes(c)}">Cap. ${RN[c]}</button>`).join('')}<button class="dchip${cu.prep?' on':''}" data-tprep="1" aria-pressed="${!!cu.prep}">Praepositiōnēs</button></div>
+      <div class="row" style="margin:0"><div class="seg">${[10,20,30,40].map(n=>`<button class="${cu.n===n?'on':''}" data-tn="${n}" aria-label="${n} questions">${n}</button>`).join('')}</div><span class="tap">${cu.n} questions · ${Math.ceil(cu.n*.6)} minutes</span></div>
+      <div><button class="btn primary" data-act="tcustom">Start custom race</button></div></div>`;
+  }
+  if(s.phase==='ready'){const c=s.cfg;
+    return `<div class="result"><h2 class="racettl">${c.title}</h2><p>${rangeLbl(c.chs)}${c.prep?' + Praepositiōnēs':''} · ${c.n} questions · ${c.mins} minutes</p>
+    ${track('ready',0,{pace:0})}
+    <ul class="rulesl"><li>Your car moves each time you answer. The pace car moves with the clock. Beat it to the flag!</li><li>No hints and no answers until the finish line.</li><li>Stuck? Skip it. Skipped questions count as wrong.</li><li>80% or better passes (grade B). 90% wins 1st place.</li></ul>
+    <div class="row" style="justify-content:center"><button class="btn primary" data-act="tgo">Start your engine</button>${S.task?'':'<button class="btn" data-act="tpick">Choose another race</button>'}</div></div>`;
+  }
+  if(s.phase==='run'){
+    const q=s.qs[s.i],used=(Date.now()-s.start)/1000,left=s.limit-used;
+    let prompt=q.prompt;if(q.sent)prompt=`<div class="tap">Fill in the blank</div><div class="sentence">${q.sent.replace('__','<span class="blank"> </span>')}</div>`;
+    const body=q.kind==='type'?`<form class="typein" id="typeform"><input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type here…" aria-label="Your answer"><button class="btn primary">Next</button></form>
+      <div class="macrons">${'āēīōū'.split('').map(c=>`<button type="button" data-mac="${c}">${c}</button>`).join('')}</div>`
+      :`<div class="opts">${q.opts.map((o,i)=>`<button class="opt${q.la?' la':''}" data-opt="${i}"><span class="k">${i+1}</span>${q.sent&&q.end?'-'+o:o}</button>`).join('')}</div>`;
+    return `<div class="tbar"><span class="meta">${s.cfg.title} · question ${s.i+1} of ${s.qs.length}</span><span class="timer${left<=60?' low':''}" id="tmr">${mmss(left)}</span></div>
+    ${track('test',s.i/s.qs.length,{pace:Math.min(1,used/s.limit)})}
+    <div class="prompt">${prompt}</div>${body}
+    <div class="row spread"><button class="btn ghost" data-act="tskip">Skip</button>${s.confirm?`<span class="row" style="margin:0"><span>Finish now? Unanswered questions count as wrong.</span><button class="btn primary" data-act="tend">Yes, finish</button><button class="btn" data-act="tkeep">Keep racing</button></span>`:`<button class="btn" data-act="tfin">Finish race</button>`}</div>`;
+  }
+  // done
+  const pl=place(s.pct),beat=!s.timeUp&&s.secs<s.limit,wrong=s.qs.filter(q=>!q.ok),right=s.qs.filter(q=>q.ok);
+  const cats=Object.entries(s.qs.reduce((a,q)=>{const c=a[q.cat]||(a[q.cat]=[0,0]);c[1]++;if(q.ok)c[0]++;return a},{}));
+  const li=q=>`<li class="${q.ok?'':'x'}"><span class="mk">${q.ok?'✓':'✗'}</span><div>${q.sent?`<span class="latin">${qText(q)}</span>`:qText(q)}<small>Your answer: ${aText(q,q.picked)}${q.ok?'':` · Correct: <b>${aText(q,q.answer)}</b>`}</small></div></li>`;
+  return `<div class="result"><div class="podium">${pl.c?TROPHY(pl.c):''}<div><div class="place">${pl.t}</div><div class="grade ${s.grade}">${s.grade}</div></div></div>
+    <p style="font-size:1.15rem;margin:10px 0 4px"><b>${s.score} / ${s.qs.length}</b> correct · <b>${s.pct}%</b></p>
+    <p class="tap">${s.timeUp?'The pace car reached the flag first — time ran out.':`Time: ${mmss(s.secs)} of ${mmss(s.limit)}${beat?` · you beat the pace car by ${mmss(s.limit-s.secs)}!`:''}`}</p>
+    <p style="font-weight:700;color:${s.pct>=80?'var(--good)':'var(--bad)'}">${s.pct>=80?'Passed ✓':'Not yet: 80% passes. Look over the mistakes, then race again.'}</p>
+    <div class="brk">${cats.map(([c,[o,n]])=>`<div class="chrow"><span>${CATN[c]}</span><span class="bar"><i style="width:${o/n*100}%"></i></span><span class="n">${o}/${n}</span></div>`).join('')}</div>
+    <div class="row" style="justify-content:center"><button class="btn primary" data-act="tretake">Race again</button>${S.task?'<button class="btn" data-act="toplan">Back to plan</button>':'<button class="btn" data-act="tpick">Choose another race</button>'}</div></div>
+    ${wrong.length?`<h3 class="pzttl" style="margin-top:18px">MISTAKES (${wrong.length})</h3><ul class="rev">${wrong.map(li).join('')}</ul>`:''}
+    ${right.length?`<details class="more"><summary>Correct answers (${right.length})</summary><ul class="rev">${right.map(li).join('')}</ul></details>`:''}`;
+}
+
+/* ---------- GRAMMAR section: study-guide parts, quiz II retake ---------- */
+const RT_DUE='2026-12-09', RT_FIRST={score:10,of:50};
+const SALVE={t:'v',la:'salvet',imp:'salvē',c:2,en:'is well',ien:'Hello! (Be well!)',ch:4};
+const IRRPL={adest:'adsunt',abest:'absunt',est:'sunt',it:'eunt'};
+const NOPASS=['plōrat','rīdet','venit','dormit','ambulat','tacet','pāret','discēdit','imperat','respondet','sedet'];
+const wByLa=la=>la==='salvē'?SALVE:(W.find(w=>w.la===la&&!w.hidden)||W.find(w=>w.la===la));
+const rtNouns=()=>W.filter(w=>w.t==='n'&&!w.hidden&&!w.proper&&forms(w));
+const rtVerbs=()=>W.filter(w=>w.t==='v'&&w.c!=='irr');
+const rtPeople=()=>W.filter(w=>w.t==='n'&&w.person&&forms(w)&&w.la!=='mamma');
+const normG=v=>{v=plain(v);return v[0]==='m'?'m':v[0]==='f'?'f':v[0]==='n'?'n':v};
+const normP=v=>{v=plain(v).replace(/[^a-z0-9]/g,'');return({i:'1',ii:'2',iii:'3',iv:'4',irr:'irr',irregular:'irr'})[v]||v};
+const FIRSTP={1:'ō',2:'eō',3:'ō',4:'iō'},INF={1:'āre',2:'ēre',3:'ere',4:'īre'};
+function baseEn(w){let b=they(w.en);if(b.startsWith('are '))b='be '+b.slice(4);return b}
+const kwOf=en=>{const ws=plain(en).replace(/[^a-z ]/g,' ').split(/\s+/).filter(x=>x&&!['he','she','it','they','you','all','to','be','is','are','the','a','an','of'].includes(x));const k=ws[0]||'';return k.slice(0,Math.min(4,k.length))};
+const enOk=(v,en)=>!!v&&en.split(/[,;/]|\(|\)/).map(kwOf).filter(Boolean).some(k=>plain(v).includes(k));
+const RTP=[null,
+ {key:'p1',grp:1,t:'Pars Prīma',la:'Mūtā accūsātīvum singulārem in accūsātīvum plūrālem.',en:'Change the accusative singular into the accusative plural.',ask:'gender',real:['nāsus','rosa','ātrium','fenestra','hortus'],
+  item:w=>{const f=forms(w);return{q:f.acc,ask:w.g,ans:f.accpl,ch:w.ch,expl:`${w.la} is ${G[w.g]}: ${f.acc} → ${f.accpl}`}},pool:rtNouns,
+  rules:[{mc:'Accusative case means:',opts:['the direct object (receives the action)','the subject (does the action)','calling someone by name','with, by, from, in'],a:0},
+   {fill:'Accusative SINGULAR endings:',cells:[['m','um'],['f','am'],['n','um']]},{fill:'Accusative PLURAL endings:',cells:[['m','ōs'],['f','ās'],['n','a']]}]},
+ {key:'p2',grp:1,t:'Pars Secunda',la:'Mūtā nōminātīvum singulārem in ablātīvum singulārem.',en:'Change the nominative singular into the ablative singular.',ask:'gender',pre:'in',real:['via','mūrus','lectīca','hortus','peristȳlum'],
+  item:w=>{const f=forms(w);return{q:w.la,ask:w.g,ans:f.abl,ch:w.ch,expl:`${w.la} is ${G[w.g]}: in ${f.abl}`}},pool:rtNouns,
+  rules:[{mc:'Ablative case means:',opts:['by, with, from, in, on (after in, cum, sine, ab, ex)','the direct object','the subject','“of” (whose)'],a:0},
+   {fill:'Ablative SINGULAR endings:',cells:[['m','ō'],['f','ā'],['n','ō']]}]},
+ {key:'p3',grp:1,t:'Pars Tertia',la:'Mūtā imperātīvum singulārem in imperātīvum plūrālem.',en:'Change the imperative singular into the imperative plural.',ask:'pattern',real:['amat','salvē','dormit','sedet','cantat'],
+  item:w=>({q:w.imp,ask:String(w.c),ans:impl(w),ch:w.ch,expl:`${w.imp} is pattern ${w.c}: ${w.imp} → ${impl(w)}`}),pool:rtVerbs,
+  rules:[{mc:'Imperative means:',opts:['a command (do it!)','a statement (he/she does it)','it is done to someone','the name of the verb (to do)'],a:0},
+   {fill:'Imperative SINGULAR by pattern:',cells:[['1','ā'],['2','ē'],['3','e'],['4','ī']]},{fill:'Imperative PLURAL by pattern:',cells:[['1','āte'],['2','ēte'],['3','ite'],['4','īte']]}]},
+ {key:'p4',grp:1,t:'Pars Quārta',la:'Mūtā indicātīvum singulārem in indicātīvum plūrālem.',en:'Change the indicative singular into the indicative plural.',ask:'pattern',real:['habet','adest','respondet','numerat','audit'],
+  item:w=>w.c==='irr'?{q:w.la,ask:'irr',ans:IRRPL[w.la],ch:w.ch,expl:`${w.la} is irregular (like est → sunt): ${w.la} → ${IRRPL[w.la]}`}:({q:w.la,ask:String(w.c),ans:plv(w),ch:w.ch,expl:`${w.la} is pattern ${w.c}: ${w.la} → ${plv(w)}`}),pool:rtVerbs,
+  rules:[{mc:'Indicative means:',opts:['a statement of fact (he, she, it does it)','a command','calling someone','it is done to the subject'],a:0},
+   {fill:'Indicative endings:',cells:[['singular','t'],['plural','nt']]},{fill:'Indicative PLURAL by pattern:',cells:[['1','ant'],['2','ent'],['3','unt'],['4','iunt']]}]},
+ {key:'p5',grp:1,t:'Pars Quīnta',la:'Mūtā āctīvum singulārem in passīvum singulārem.',en:'Change the active singular into the passive singular.',ask:'pattern',real:['portat','scit','pōnit','timet','cantat'],
+  item:w=>({q:w.la,ask:String(w.c),ans:pas(w),ch:w.ch,expl:`${w.la} is pattern ${w.c}: ${w.la} → ${pas(w)}`}),pool:()=>rtVerbs().filter(w=>!NOPASS.includes(w.la)),
+  rules:[{mc:'Active voice means:',opts:['the subject does the action','the action is done to the subject','a command','calling someone'],a:0},
+   {mc:'Passive voice means:',opts:['the action is done to the subject (is ___ed)','the subject does the action','a command to many people','a statement about many people'],a:0},
+   {fill:'Passive endings:',cells:[['singular','tur'],['plural','ntur']]},{fill:'Passive SINGULAR by pattern:',cells:[['1','ātur'],['2','ētur'],['3','itur'],['4','ītur']]}]},
+ {key:'p6',grp:2,t:'Vocātīvus',la:'Mūtā nōminātīvum in vocātīvum.',en:'Change the nominative into the vocative (calling someone).',ask:null,real:['Cornēlius','Iūlia','Mēdus'],
+  item:w=>({q:w.la,ans:forms(w).voc,ch:w.ch,expl:`calling ${w.la}: “${forms(w).voc}!”`}),pool:rtPeople,
+  rules:[{mc:'Vocative means:',opts:['calling someone by name','the subject','the direct object','a command'],a:0},{fill:'Vocative endings:',cells:[['-us →','e'],['-ius →','ī'],['-a →','a']]}]},
+ {key:'p7',grp:2,t:'Nōminātīvus',la:'Mūtā vocātīvum in nōminātīvum.',en:'Change the vocative back into the nominative.',ask:null,real:['Līvia','Quīntus','Gāius'],
+  item:w=>({q:forms(w).voc,ans:w.la,ch:w.ch,expl:`${forms(w).voc}! → ${w.la}`}),pool:rtPeople,
+  rules:[{mc:'Nominative means:',opts:['the subject (who does it)','the direct object','calling someone','whose'],a:0},{fill:'Back to the nominative:',cells:[['-e →','us'],['-ī →','ius'],['-a →','a']]}]},
+ {key:'p8',grp:2,t:'Imperātīvus',la:'Mūtā indicātīvum in imperātīvum.',en:'Change the indicative into the imperative, then say it in English.',ask:null,eng:1,real:['salūtat','dormit','tacet'],
+  item:w=>({q:w.la,ans:w.imp,en:'you, '+baseEn(w)+'!',ch:w.ch,expl:`${w.la} → ${w.imp}! = “you, ${baseEn(w)}!”`}),pool:rtVerbs,
+  rules:[{fill:'Command (singular) by pattern:',cells:[['-at →','ā'],['-et →','ē'],['-it (3) →','e'],['-it (4) →','ī']]}]},
+ {key:'p9',grp:2,t:'Indicātīvus',la:'Mūtā imperātīvum in indicātīvum.',en:'Change the imperative into the indicative, then say it in English.',ask:null,eng:1,real:['cantat','sūmit','rīdet'],
+  item:w=>({q:w.imp,ans:w.la,en:'he/she '+first(w.en),ch:w.ch,expl:`${w.imp}! → ${w.la} = “he/she ${first(w.en)}”`}),pool:rtVerbs,
+  rules:[{fill:'Statement by pattern:',cells:[['-ā →','at'],['-ē →','et'],['-e →','it'],['-ī →','it']]}]},
+ {key:'p10',grp:2,t:'Īnfīnītīvus',la:'Mūtā indicātīvum in īnfīnītīvum.',en:'Change the indicative into the infinitive (“to …”), then say it in English.',ask:'pattern',eng:1,real:['ambulat','complet','habitat','tacet','amat'],
+  item:w=>({q:w.la,ask:String(w.c),ans:w.la.slice(0,-2)+INF[w.c],en:'to '+baseEn(w),ch:w.ch,expl:`${w.la} is pattern ${w.c}: ${w.la.slice(0,-2)+INF[w.c]} = “to ${baseEn(w)}”`}),pool:rtVerbs,
+  rules:[{mc:'Infinitive means:',opts:['“to …” (the name of the action)','a command','he/she does it','it is done to someone'],a:0},{fill:'Infinitive by pattern:',cells:[['1','āre'],['2','ēre'],['3','ere'],['4','īre']]}]}];
+function rtItems(pi,real,n){
+  const P=RTP[pi],out=[],used=new Set();
+  if(real)P.real.forEach(la=>{const w=wByLa(la);if(w){used.add(w.la);out.push(P.item(w))}});
+  shuffle(P.pool().filter(w=>!used.has(w.la))).forEach(w=>{if(out.length<n){used.add(w.la);out.push(P.item(w))}});
+  return out.slice(0,n);
+}
+const daysLeft=()=>{const [y,m,d]=RT_DUE.split('-').map(Number),t=new Date();return Math.round((new Date(y,m-1,d)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const rtBest=k=>{const ls=LOG.filter(l=>l.m==='rt-'+k);return ls.length?Math.max(...ls.map(l=>Math.round(l.s/l.n*100))):null};
+const eqLa=(v,a)=>plain(String(v||'').replace(/^-/,''))===plain(String(a).replace(/^-/,''));
+const macronNote=(v,a)=>v&&eqLa(v,a)&&String(v).replace(/^-/,'').trim()!==a?` · add the macrons: ${a}`:'';
+function rtSess(sub){return{sub:sub||'parts'}}
+function rtHead(){
+  const dl=daysLeft(),rv=rvToday(),mk=bestTest('retake');
+  if(dl<-3)return '';
+  const dlt=dl>1?`${dl} days left`:dl===1?'due tomorrow':dl===0?'due today':'past the due date';
+  return `<div class="rthead"><div class="big2">Quiz II retake · ${dlt}</div>
+   <div class="facts"><span>Packet due <b>Wed Dec 9</b></span><span>First try: <b>${RT_FIRST.score}/${RT_FIRST.of}</b></span><span>Best mock: <b>${mk?Math.round(mk.pct/2)+'/50 ('+mk.grade+')':'not yet'}</b></span>
+   <span>Today's review: <b>${['v','g','r'].map(x=>Math.floor((rv[x]||0)/60)).join(' · ')}</b> of 5 · 5 · 10 min</span></div></div>`;
+}
+const RTSUB=[['parts','Study-guide parts'],['mock','Mock quiz'],['para','Paradigm'],['dict','Dictātiō'],['read','Reading'],['daily','Daily 20 min']];
+function retakeHTML(){
+  const s=S.sess,sub=s.sub;
+  const nav=`<div class="subnav">${RTSUB.map(([id,l])=>`<button class="${sub===id?'on':''}" data-rtsub="${id}" aria-pressed="${sub===id}">${l}</button>`).join('')}</div>`;
+  const h=sub==='daily'?dailyHTML():sub==='parts'?(s.pi?partHTML():partsListHTML()):sub==='mock'?mockHTML():sub==='para'?paraHTML():sub==='dict'?dictHTML():readHTML();
+  return rtHead()+nav+h;
+}
+function partsListHTML(){
+  const card=(P,i)=>{const b=rtBest(P.key),weak=b==null||b<80;
+    return `<div class="partc${weak&&P.grp===1?' weak':''}"><span class="pt">${P.t.toUpperCase()}</span><span class="pl">${P.la}</span><span class="pd">${P.en}${b!=null?` · best ${b}%`:''}</span><button class="btn${weak?' primary':''}" data-rtpart="${i}">${b==null?'Start':'Practice'}</button></div>`};
+  const L=RTP.map((P,i)=>[P,i]).filter(([P])=>P);
+  return `<p class="note" style="margin:0 0 4px">Each part works like his study guide: first the rule (what the case means, the endings, the pattern number), then 10 words to change. The words from his real quiz come first.</p>
+   <div class="grp">QUAESTIŌ GRAMMATICA II · THE QUIZ HE IS RETAKING</div><div class="parts">${L.filter(([P])=>P.grp===1).map(([P,i])=>card(P,i)).join('')}</div>
+   <div class="grp">MORE GRAMMAR FROM HIS WORKSHEETS</div><div class="parts">${L.filter(([P])=>P.grp===2).map(([P,i])=>card(P,i)).join('')}</div>`;
+}
+function rulesBox(P,s){
+  const r=s.rules||(s.rules=P.rules.map(x=>({...x,val:x.mc?null:x.cells.map(()=>'')})));
+  return `<div class="rules2"><h4>1 · KNOW THE RULE</h4>${r.map((x,ri)=>x.mc!==undefined?
+    `<div class="rq"><span class="lab">${x.mc}</span><div class="ropts">${x.opts.map((o,oi)=>{let c='';if(s.rchk){if(oi===x.a)c='ok';else if(x.val===oi)c='no'}else if(x.val===oi)c='on';return `<button class="${c}" data-rmc="${ri}:${oi}">${o}</button>`}).join('')}</div></div>`:
+    `<div class="rq"><span class="lab">${x.fill}</span><div class="cells">${x.cells.map(([l,a],ci)=>{const v=x.val[ci],c=s.rchk?(eqLa(v,a)?'ok':'no'):'';return `<label>${l} <input class="rtin sm ${c}" data-rc="${ri}:${ci}" value="${esc(v)}" placeholder="-" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(x.fill+' '+l)}"></label>`}).join('')}</div>${s.rchk&&x.cells.some(([l,a],ci)=>!eqLa(x.val[ci],a))?`<span class="note" style="color:var(--bad)">Answer: ${x.cells.map(([l,a])=>`${l} -${a}`).join(' · ')}</span>`:''}</div>`).join('')}
+    <div><button class="btn" data-act="rcheck">Check the rule</button></div></div>`;
+}
+const colsOf=P=>['1.6em','minmax(0,1fr)',P.ask?'4.8em':null,'minmax(0,1.3fr)',P.eng?'minmax(0,1.3fr)':null].filter(Boolean).join(' ');
+function rowsHTML(P,items,chk,prefix,ro){
+  const askL=P.ask==='gender'?'gender':'pattern #',cols=colsOf(P);
+  return `<div class="colh" style="grid-template-columns:${cols}"><span></span><span>Word</span>${P.ask?`<span>${askL}</span>`:''}<span>${P.pre?P.pre+' + ablative':'Latin'}</span>${P.eng?'<span>English</span>':''}</div>`+items.map((it,i)=>{
+    const inp=(k,val,ok,cls,ph,lab)=>`<input class="rtin ${cls} ${chk?(ok?'ok':'no'):''}" data-ri="${prefix}${i}:${k}" value="${esc(val||'')}" placeholder="${ph}" ${ro?'readonly':''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${lab} for ${esc(it.q)}">`;
+    const ga=!P.ask?'':it.ask==='irr'?'<span class="tap">irregular</span>':inp('g',it.gv,it.gok,'sm',P.ask==='gender'?'m/f/n':'1–4',askL);
+    const an=`<span class="ans">${P.pre?`<span>${P.pre}</span>`:''}${inp('a',it.v,it.ok,'','','Latin answer')}</span>`;
+    const en=P.eng?inp('e',it.ev,it.eok,'en','in English','English'):'';
+    const bad=chk&&(!it.ok||(P.ask&&!it.gok)||(P.eng&&!it.eok));
+    const fix=chk&&(bad||it.mac)?`<span class="fixl">${!it.ok?`Answer: <b>${P.pre?P.pre+' ':''}${it.ans}</b> · `:''}${it.expl}${it.mac||''}</span>`:'';
+    return `<div class="rtrow" style="grid-template-columns:${cols}"><span class="n">${i+1}.</span><span class="w">${it.q}</span>${ga}${an}${en}${fix}</div>`}).join('');
+}
+function gradeItems(P,items,prefix){
+  items.forEach((it,i)=>{const val=k=>{const e=document.querySelector(`[data-ri="${prefix}${i}:${k}"]`);return e?e.value.trim():null};
+    const a=val('a'),g=val('g'),e=val('e');if(a!=null)it.v=a;if(g!=null)it.gv=g;if(e!=null)it.ev=e;
+    it.ok=!!it.v&&eqLa(it.v,it.ans);it.mac=macronNote(it.v,it.ans);
+    it.gok=!P.ask||it.ask==='irr'?true:(P.ask==='gender'?normG(it.gv||'')===it.ask:normP(it.gv||'')===it.ask);
+    it.eok=!P.eng||enOk(it.ev,it.en);});
+}
+function keepRt(){const s=S.sess;if(!s)return;
+  if(s.rules)document.querySelectorAll('[data-rc]').forEach(e=>{const [ri,ci]=e.dataset.rc.split(':').map(Number);s.rules[ri].val[ci]=e.value.trim()});
+  if(s.items)document.querySelectorAll('[data-ri]').forEach(e=>{const m=e.dataset.ri.match(/^(\d+):(a|g|e)$/);if(!m)return;const it=s.items[+m[1]];if(!it)return;it[{a:'v',g:'gv',e:'ev'}[m[2]]]=e.value.trim()})}
+function partHTML(){
+  const s=S.sess,P=RTP[s.pi];if(!s.items)s.items=rtItems(s.pi,true,10);
+  const chk=s.chk,n=s.items.length,ok=s.items.filter(x=>x.ok).length,gk=s.items.filter(x=>x.gok).length,ek=s.items.filter(x=>x.eok).length;
+  return `<div class="row" style="margin:0 0 6px"><button class="btn ghost" data-act="rtback">← All parts</button></div>
+   <h2 class="ptitle">${P.t.toUpperCase()}</h2><p class="platin">${P.la}</p><p class="note" style="margin-top:2px">${P.en} Each correct word is worth 2 points.</p>
+   ${rulesBox(P,s)}
+   <div class="rows"><h4>2 · CHANGE THE WORDS</h4>${rowsHTML(P,s.items,chk,'')}</div>
+   ${chk?`<p class="scoreline" style="color:${ok/n>=.8?'var(--good)':'var(--bad)'}">${ok*2} / ${n*2} points · ${ok} of ${n} words right${P.ask?` · ${P.ask==='gender'?'gender':'pattern'} ${gk} of ${n}`:''}${P.eng?` · English ${ek} of ${n}`:''}</p>`:''}
+   <div class="row"><button class="btn primary grow" data-act="rtcheck">${chk?'Check again':'Check my answers'}</button>${chk?'<button class="btn" data-act="rtclear">Clear the wrong ones</button>':''}<button class="btn" data-act="rtnew">New words</button></div>`;
+}
+function mockHTML(){
+  const s=S.sess;
+  if(!s.mock)return `<h2 class="ptitle">MOCK QUIZ · QUAESTIŌ GRAMMATICA II</h2><p class="note">25 words, 5 from each part, 2 points each: out of 50 like the real quiz. No hints until he hands it in. The clock shows how long it takes.</p>
+   <div class="presets" style="margin-top:12px"><div class="preset final"><b>The real quiz words</b><span>Exactly the words from his quiz</span><button class="btn primary" data-act="mockreal">Start</button></div>
+   <div class="preset"><b>New words</b><span>Same five parts, different words</span><button class="btn primary" data-act="mocknew">Start</button></div></div>`;
+  const m=s.mock;
+  const body=[1,2,3,4,5].map(pi=>{const P=RTP[pi],Q={...P,ask:null,eng:0};
+    return `<div class="rows" style="margin-top:16px"><h4>${P.t.toUpperCase()}</h4><p class="platin" style="font-size:1rem;margin:0">${P.la}</p><p class="note" style="margin:0 0 4px">${P.en}</p>${rowsHTML(Q,m.items[pi],m.chk,'m'+pi+'-',m.chk)}</div>`}).join('');
+  let res='';
+  if(m.chk){const tot=[1,2,3,4,5].reduce((a,pi)=>a+m.items[pi].filter(x=>x.ok).length,0),pts=tot*2,pct=Math.round(pts/50*100),g=gradeOf(pct),pl=place(pct);
+    res=`<div class="result" style="margin-top:10px"><div class="podium">${pl.c?TROPHY(pl.c):''}<div><div class="place">${pl.t}</div><div class="grade ${g}">${pts}/50</div></div></div>
+     <p><b>${pct}% · grade ${g}</b> · time ${mmss(m.secs)} · first try was ${RT_FIRST.score}/50</p>
+     <div class="brk">${[1,2,3,4,5].map(pi=>{const o=m.items[pi].filter(x=>x.ok).length;return `<div class="chrow"><span>${RTP[pi].t.replace('Pars ','')}</span><span class="bar"><i style="width:${o/5*100}%"></i></span><span class="n">${o*2}/10</span></div>`}).join('')}</div>
+     <div class="row" style="justify-content:center"><button class="btn primary" data-act="mocknew">New mock</button><button class="btn" data-act="mockreal">Real words again</button></div></div>`}
+  return `<div class="tbar"><h2 class="ptitle">MOCK QUIZ</h2>${m.chk?'':`<span class="timer" id="mockclock">${mmss((Date.now()-m.start)/1000)}</span>`}</div>${res}${body}
+   ${m.chk?'':'<div class="row"><button class="btn primary grow" data-act="mockcheck">Hand it in</button></div>'}`;
+}
+function startMock(real){const items={};[1,2,3,4,5].forEach(pi=>items[pi]=rtItems(pi,real,5));S.sess.mock={items,start:Date.now(),real,chk:0};render();window.scrollTo(0,0)}
+function checkMock(){
+  const m=S.sess.mock;[1,2,3,4,5].forEach(pi=>{gradeItems({...RTP[pi],ask:null,eng:0},m.items[pi],'m'+pi+'-');m.items[pi].forEach(it=>rec(it.ch,it.ok,'grammar'))});
+  m.chk=1;m.secs=Math.round((Date.now()-m.start)/1000);
+  const tot=[1,2,3,4,5].reduce((a,pi)=>a+m.items[pi].filter(x=>x.ok).length,0),pct=Math.round(tot*2/50*100),cats={};
+  [1,2,3,4,5].forEach(pi=>cats['p'+pi]=[m.items[pi].filter(x=>x.ok).length,5]);
+  TESTS.push({d:new Date().toISOString(),key:'retake',title:'Quiz II mock'+(m.real?' (real words)':''),scope:'Pars I–V',n:25,score:tot,pct,grade:gradeOf(pct),secs:m.secs,limit:m.secs,timeUp:false,cats});store.set('tests',TESTS);
+  logIt('rt-mock',tot,25,[5,6]);S.coins+=tot;store.set('coins',S.coins);paintCoins();render();window.scrollTo(0,0);
+}
+
+/* paradigm (Paradigma Fōrmārum) */
+const PARA_TOP=['ambulat','complet','habitat','tacet','amat','habet','dēlectat','pāret'];
+const paraList=()=>[...PARA_TOP.map(wByLa),...rtVerbs().filter(w=>!PARA_TOP.includes(w.la))].filter(Boolean);
+function paraOf(w){const st=w.la.slice(0,-2),b=baseEn(w);
+  return[['Indicātīvus · singulāris','he/she/it does it',w.la,'he/she/it '+first(w.en)],['Indicātīvus · plūrālis','they do it',plv(w),'they '+they(w.en)],
+   ['Imperātīvus · singulāris','a command to one',w.imp,'you, '+b+'!'],['Imperātīvus · plūrālis','a command to many',impl(w),'you all, '+b+'!'],['Īnfīnītīvus','“to …”',st+INF[w.c],'to '+b]].map(([l,s2,la,en])=>({l,s2,la,en}))}
+function paraHTML(){
+  const s=S.sess,list=paraList();if(!s.pv)s.pv=list[0].la;const w=wByLa(s.pv),st=w.la.slice(0,-2);
+  if(!s.pg||s.pg.la!==w.la)s.pg={la:w.la,rows:paraOf(w),v1:'',v2:'',chk:0};
+  const g=s.pg,doneSet=new Set(LOG.filter(l=>l.m==='rt-para'&&l.s===l.n).map(l=>l.v));
+  const cell=(k,val,ok,ph,en)=>`<input class="rtin ${en?'en':''} ${g.chk?(ok?'ok':'no'):''}" data-pc="${k}" value="${esc(val||'')}" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${ph}">`;
+  return `<p class="note" style="margin:0 0 8px">Like his <span class="latin">Paradigma Fōrmārum</span> sheets: write the verb's two dictionary forms, then every form in Latin and English (persōna tertia). English is checked loosely.</p>
+   <div class="vpick">${list.map(x=>`<button class="${x.la===w.la?'on':''}${doneSet.has(x.la)?' done':''}" data-pv="${x.la}">${x.la}</button>`).join('')}</div>
+   <h2 class="ptitle">VERBUM · <span style="font-family:var(--ui);letter-spacing:0">${w.en}</span></h2>
+   <div class="cells" style="margin:8px 0 14px"><label>I … (1st person) ${cell('v1',g.v1,g.ok1,st+'…')}</label><label>to … (infinitive) ${cell('v2',g.v2,g.ok2,st+'…')}</label></div>
+   <div class="pgrid"><span></span><span class="h">Latīnē</span><span class="h">Anglicē</span>
+   ${g.rows.map((x,i)=>`<span class="rl">${x.l}<small>${x.s2}</small></span>${cell('l'+i,x.vl,x.okl,'Latin')}${cell('e'+i,x.ve,x.oke,'English',1)}${g.chk&&(!x.okl||!x.oke)?`<span class="fixl">Answer: <b class="latin">${x.la}</b> · ${x.en}</span>`:''}`).join('')}</div>
+   ${g.chk?`<p class="scoreline" style="color:${g.score===g.total?'var(--good)':'var(--bad)'}">${g.score} of ${g.total} right${!g.ok1||!g.ok2?` · Verbum: <span class="latin">${st+FIRSTP[w.c]}, ${st+INF[w.c]}</span>`:''}</p>`:''}
+   <div class="row"><button class="btn primary grow" data-act="pcheck">Check</button><button class="btn" data-act="pnext">Next verb</button></div>`;
+}
+function checkPara(){
+  const g=S.sess.pg,w=wByLa(g.la),st=w.la.slice(0,-2),val=k=>{const e=document.querySelector(`[data-pc="${k}"]`);return e?e.value.trim():''};
+  g.v1=val('v1');g.v2=val('v2');g.ok1=eqLa(g.v1,st+FIRSTP[w.c]);g.ok2=eqLa(g.v2,st+INF[w.c]);
+  g.rows.forEach((x,i)=>{x.vl=val('l'+i);x.ve=val('e'+i);x.okl=!!x.vl&&eqLa(x.vl,x.la);x.oke=enOk(x.ve,x.en)});
+  g.total=g.rows.length*2+2;g.score=g.rows.reduce((a,x)=>a+(x.okl?1:0)+(x.oke?1:0),0)+(g.ok1?1:0)+(g.ok2?1:0);g.chk=1;
+  g.rows.forEach(x=>rec(w.ch,x.okl,'grammar'));
+  LOG.push({d:new Date().toISOString(),m:'rt-para',ch:[w.ch],s:g.score,n:g.total,v:w.la});store.set('log',LOG);render();
+}
+
+/* dictātiō et respōnsiō */
+const DICT_EXTRA=[[4,'Sacculus Iūliī nōn parvus est.','The sack of Julius is not small.'],[4,'Dāvus sacculum suum in mēnsā pōnit.','Davus puts his sack on the table.'],[4,'Audī, Dāve!','Listen, Davus!']];
+function dictSet(){const full=P.filter(r=>r[0]>=4).map(([ch,s0,a,o,en])=>[ch,s0.replace('__',a),en]);return shuffle([...DICT_EXTRA,...shuffle(full).slice(0,4)])}
+const wordsOf=x=>plain(x).replace(/[.,!?;:“”"'’‘—-]/g,' ').split(/\s+/).filter(Boolean);
+function dictHTML(){
+  const s=S.sess;if(!s.dict)s.dict={items:dictSet().map(([ch,la,en])=>({ch,la,en,v:'',ve:'',chk:0,show:0}))};const d=s.dict;
+  return `<p class="note" style="margin:0 0 4px">Like his <span class="latin">Dictātiō et Respōnsiō</span> sheet: tap <b>Hear it</b>, write the Latin, then write what it means in English.${canSpeak?'':' Sound is not available in this browser, so tap “Show sentence” and copy it instead.'}</p>
+   ${d.items.map((it,i)=>{let mark='';if(it.chk){const b=wordsOf(it.v);mark=`<div class="model"><div class="wd">${it.la.split(' ').map((wd,j)=>`<span class="${wordsOf(wd)[0]===b[j]?'':'bad'}">${wd}</span>`).join(' ')}</div><div>${it.en}</div></div>`}
+     return `<div class="dict"><span class="lab">${i+1} · DICTĀTIŌ</span><div class="row" style="margin:0">${canSpeak?`<button class="btn" data-say="${esc(it.la)}">${SPK}Hear it</button>`:''}<button class="btn ghost" data-dshow="${i}">${it.show?esc(it.la):'Show sentence'}</button></div>
+      <input class="rtin ${it.chk?(it.ok?'ok':'no'):''}" data-dl="${i}" value="${esc(it.v)}" placeholder="Write the Latin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Latin sentence ${i+1}">
+      <span class="lab">RESPŌNSIŌ · ENGLISH</span><input class="rtin en" data-de="${i}" value="${esc(it.ve)}" placeholder="What does it mean?" aria-label="English for sentence ${i+1}">${mark}</div>`}).join('')}
+   ${d.chk?`<p class="scoreline">${d.items.filter(x=>x.ok).length} of ${d.items.length} Latin sentences written exactly right. Compare the English with the model.</p>`:''}
+   <div class="row"><button class="btn primary grow" data-act="dcheck">Check</button><button class="btn" data-act="dnew">New sentences</button></div>`;
+}
+function keepDict(){const d=S.sess&&S.sess.dict;if(!d)return;d.items.forEach((it,i)=>{const l=document.querySelector(`[data-dl="${i}"]`),e=document.querySelector(`[data-de="${i}"]`);if(l)it.v=l.value;if(e)it.ve=e.value})}
+function checkDict(){keepDict();const d=S.sess.dict;d.items.forEach(it=>{it.ok=!!it.v&&wordsOf(it.v).join(' ')===wordsOf(it.la).join(' ');it.chk=1;rec(it.ch,it.ok,'grammar')});d.chk=1;logIt('rt-dict',d.items.filter(x=>x.ok).length,d.items.length,[4,5,6]);render()}
+
+/* reading the chapter story */
+function readHTML(){
+  const s=S.sess;if(!s.rch)s.rch=6;const z=PZ[s.rch],fill=t=>t.replace(/\{([^}]+)\}/g,'$1');
+  const paras=[...z.A.split('|'),...z.B.split('|')].map(fill);
+  return `<div class="pzbar"><div class="seg">${[1,2,3,4,5,6].map(c=>`<button class="${c===s.rch?'on':''}" data-rch="${c}">${RN[c]}</button>`).join('')}</div></div>
+   <h2 class="ptitle">LEGE · ${CH[s.rch].toUpperCase()}</h2><p class="note" style="margin-top:2px">Read each part out loud, then answer the questions without looking.</p>
+   <div class="story">${paras.map(p=>`<div class="pr"><p>${p}</p>${hearBtn(p,'Hear')}</div>`).join('')}</div>
+   <h3 class="pzttl" style="margin-top:16px">QUAESTIŌNĒS</h3>${z.C.map(([q,a],i)=>`<div class="qc"><p class="q"><span>${i+1}.</span>${q}</p><details><summary class="tap">Show answer</summary><p class="latin" style="font-size:1.1rem;margin:6px 0 0">${a}</p></details></div>`).join('')}`;
+}
+
+/* daily 20: the teacher's review plan */
+const RV={v:{t:'Vocabulary review',d:'5 minutes · word sheets in Vocabulary',dur:300},g:{t:'Grammar review',d:'5 minutes · the study-guide parts',dur:300},r:{t:'Reading the chapter story',d:'10 minutes · read aloud and answer',dur:600}};
+function rvToday(){const D=DAILY[dkey()];return(D&&D.rv)||{}}
+function dailyHTML(){
+  const rv=rvToday(),act=S.rv;
+  return `<p class="note" style="margin:0 0 10px">His <b>Latin Review Plan</b> from the teacher: every day, 5 minutes of vocabulary, 5 minutes of grammar and 10 minutes of reading the chapter story. Each timer counts toward today, and every day shows up in <b>Progress → Daily report</b> before you sign.</p>
+  <div class="d20">${Object.entries(RV).map(([k,x])=>{const sec=rv[k]||0,done=sec>=x.dur,running=act&&act.seg===k;
+    return `<div class="seg20${done?' done':''}"><span class="ck">${done?'✓':''}</span><div><div class="tt">${x.t}</div><div class="td">${x.d} · ${Math.floor(sec/60)} of ${x.dur/60} min today</div></div>
+      <button class="btn${done||running?'':' primary'}" data-rvs="${k}">${running?'Running…':done?'Again':'Start'}</button><span class="mbar"><i style="width:${Math.min(100,sec/x.dur*100)}%"></i></span></div>`}).join('')}</div>`;
+}
+function rvBanner(){if(!S.rv)return '';const x=RV[S.rv.seg],left=S.rv.dur-(Date.now()-S.rv.start)/1000;
+  return `<div class="rvban"><span>${x.t} · <b id="rvClock">${mmss(left)}</b> left</span><button class="btn" data-act="rvstop">Stop</button></div>`}
+function rvFinish(){
+  if(!S.rv)return;const r=S.rv,sec=Math.round(Math.min(r.dur,(Date.now()-r.start)/1000)),k=dkey();
+  const D=DAILY[k]||(DAILY[k]={q:{},c:{},m:{},secs:0});D.rv=D.rv||{};D.rv[r.seg]=(D.rv[r.seg]||0)+sec;store.set('daily',DAILY);S.rv=null;store.set('rv',null);
+}
+function rvStart(seg){
+  if(S.rv)rvFinish();stopTimer();S.rv={seg,start:Date.now(),dur:RV[seg].dur};store.set('rv',S.rv);S.task=null;S.prev={};
+  if(seg==='v'){S.view='vocab';S.sess={vsub:'sheet'}}else{S.view='grammar';S.sess=rtSess(seg==='g'?'parts':'read')}
+  store.set('view',S.view);render();window.scrollTo(0,0);
+}
+setInterval(()=>{
+  if(S.rv){const left=S.rv.dur-(Date.now()-S.rv.start)/1000,el=$('#rvClock');if(el)el.textContent=mmss(left);
+    if(left<=0){rvFinish();const ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA/.test(ae.tagName))render();else{const b=document.querySelector('.rvban');if(b)b.innerHTML='<span>Time is up · counted for today ✓</span>'}}}
+  const mc=$('#mockclock');if(mc&&S.sess&&S.sess.mock&&!S.sess.mock.chk)mc.textContent=mmss((Date.now()-S.sess.mock.start)/1000);
+},1000);
+
+/* ---------- VOCABULARY section: word sheets like a vocab quiz ---------- */
+S.vch=store.get('vch',6);S.vdir=store.get('vdir','la2en');
+const VSUB=[['sheet','Word sheet'],['weak','Weak words'],['list','Word list']];
+function vocabPool(){return W.filter(w=>!w.hidden&&(S.vch==='all'||w.ch===S.vch))}
+function vocabHTML(){
+  const s=S.sess,sub=s.vsub||'sheet';
+  const nav=`<div class="subnav">${VSUB.map(([id,l])=>`<button class="${sub===id?'on':''}" data-vsub="${id}" aria-pressed="${sub===id}">${l}</button>`).join('')}</div>`;
+  const chs=`<div class="seg" role="group" aria-label="Chapter">${[['all','All'],...[1,2,3,4,5,6].map(c=>[c,RN[c]])].map(([v,l])=>`<button class="${String(S.vch)===String(v)?'on':''}" data-vch="${v}">${l}</button>`).join('')}</div>`;
+  const dir=`<div class="seg" role="group" aria-label="Direction"><button class="${S.vdir==='la2en'?'on':''}" data-vdir="la2en">Latin → English</button><button class="${S.vdir==='en2la'?'on':''}" data-vdir="en2la">English → Latin</button></div>`;
+  const head=`<div class="rthead" style="background:var(--gold-soft);border-color:var(--gold)"><div class="big2">Vocābula</div><div class="facts"><span>Words known well: <b>${W.filter(w=>!w.hidden&&box(w)>=2).length} of ${W.filter(w=>!w.hidden).length}</b></span><span>Weak words: <b>${W.filter(w=>!w.hidden&&S.box[key(w)]===0).length}</b></span><span>Today's vocab review: <b>${Math.floor((rvToday().v||0)/60)} of 5 min</b></span></div></div>`;
+  if(sub==='list'){const save=S.sel;S.sel=S.vch==='all'?[1,2,3,4,5,6]:[S.vch];const h=listHTML();S.sel=save;return head+nav+`<div class="vopts">${chs}</div>`+h}
+  if(!s.items){
+    const pool=sub==='weak'?W.filter(w=>!w.hidden&&(S.box[key(w)]===0||box(w)<1)):vocabPool();
+    s.items=weighted(pool,10).map(w=>({w}));
+  }
+  if(!s.items.length)return head+nav+`<div class="vopts">${chs}</div><p class="note">No weak words right now. Optimē! Try a word sheet instead.</p>`;
+  const en2la=S.vdir==='en2la',cols=en2la?'1.6em minmax(0,1.1fr) minmax(0,1.2fr)':'1.6em minmax(0,1fr) minmax(0,1.3fr)';
+  const rows=s.items.map((it,i)=>{const w=it.w,noun=w.t==='n'&&w.gen;
+    const inp=(k,val,ok,cls,ph)=>`<input class="rtin ${cls} ${s.chk?(ok?'ok':'no'):''}" data-vi="${i}:${k}" value="${esc(val||'')}" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${ph} for word ${i+1}">`;
+    const prompt=en2la?`<span class="w en">${w.en}<small>Cap. ${RN[w.ch]} · ${POS[w.t]}</small></span>`:`<span class="w">${w.la}<small>${short(w)}</small></span>`;
+    const answer=en2la?`<span class="ans">${inp('a',it.v,it.ok,'','Latin')}${noun?inp('g',it.gv,it.gok,'sm','gen.')+inp('x',it.xv,it.xok,'sm','m/f/n'):''}</span>`:inp('a',it.v,it.ok,'en','English meaning');
+    const fix=s.chk&&!(it.ok&&(!noun||!en2la||(it.gok&&it.xok)))?`<span class="fixl">Answer: <b>${short(w).includes(w.la)?short(w):w.la}</b> = ${w.en}</span>`:'';
+    return `<div class="rtrow" style="grid-template-columns:${cols}"><span class="n">${i+1}.</span>${prompt}${answer}${fix}</div>`}).join('');
+  const ok=s.items.filter(x=>x.ok).length;
+  return head+nav+`<div class="vopts">${sub==='sheet'?chs:''}${dir}</div>
+   <p class="note" style="margin:0 0 10px">${en2la?'Write the Latin word. For nouns, also write the genitive and the gender, the way the word list shows them (fluvius, fluviī, m).':'Write what each word means in English. One meaning is enough.'} The words he knows least come first.</p>
+   <div class="rows">${rows}</div>
+   ${s.chk?`<p class="scoreline" style="color:${ok/s.items.length>=.8?'var(--good)':'var(--bad)'}">${ok} of ${s.items.length} words right</p>`:''}
+   <div class="row"><button class="btn primary grow" data-act="vcheck">${s.chk?'Check again':'Check my answers'}</button><button class="btn" data-act="vnew">New words</button></div>`;
+}
+function checkVocab(){
+  const s=S.sess,en2la=S.vdir==='en2la';
+  s.items.forEach((it,i)=>{const val=k=>{const e=document.querySelector(`[data-vi="${i}:${k}"]`);return e?e.value.trim():null};const w=it.w;
+    const a=val('a'),g=val('g'),x=val('x');if(a!=null)it.v=a;if(g!=null)it.gv=g;if(x!=null)it.xv=x;
+    if(en2la){it.ok=!!it.v&&(eqLa(it.v,w.la)||W.some(o=>!o.hidden&&o.en===w.en&&eqLa(it.v,o.la)));it.gok=eqLa(it.gv||'',w.gen||'');it.xok=normG(it.xv||'')===w.g}
+    else it.ok=enOk(it.v,w.en);
+    if(!it.counted){it.counted=1;rec(w.ch,it.ok,'vocab');S.box[key(w)]=Math.max(0,Math.min(3,it.ok?box(w)+1:0))}});
+  store.set('box',S.box);s.chk=1;const ok=s.items.filter(x=>x.ok).length;
+  if(!s.logged){s.logged=1;logIt('vocab',ok,s.items.length,[...new Set(s.items.map(x=>x.w.ch))]);S.coins+=ok;store.set('coins',S.coins);paintCoins()}
+  renderChips();render();
+}
+
+/* ---------- daily report ---------- */
+const CHN=c=>c==='P'?'Prep.':c==='?'?'Mixed':'Cap. '+RN[+c];
+function dayStats(k,f){
+  const D=DAILY[k];if(!D)return{n:0,ok:0,cards:0,secs:0,chs:[],rv:{}};
+  const keys=f==='all'?Object.keys(D.q):[String(f)].filter(c=>D.q[c]);
+  const n=keys.reduce((a,c)=>a+D.q[c][1],0),ok=keys.reduce((a,c)=>a+D.q[c][0],0);
+  const ck=f==='all'?Object.keys(D.c):[String(f)].filter(c=>D.c[c]);
+  const cards=ck.reduce((a,c)=>a+D.c[c],0);
+  const all=new Set([...Object.keys(D.q),...Object.keys(D.c)]);
+  const chs=[...all].sort().map(c=>({c,n:(D.q[c]?D.q[c][1]:0),cards:D.c[c]||0}));
+  return{n,ok,cards,secs:D.secs,chs,rv:D.rv||{}};
+}
+const lastDays=n=>Array.from({length:n},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(n-1-i));return d});
+const dLbl=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const pctS=(ok,n)=>n?Math.round(ok/n*100)+'%':'—';
+function reportHTML(){
+  const f=S.repCh||'all',days=lastDays(14),st=days.map(d=>({d,k:dkey(d),...dayStats(dkey(d),f)}));
+  const t=st[13],max=Math.max(...st.map(x=>x.n),1),imax=st.findIndex(x=>x.n===max);
+  const fl=[['all','All'],[1,'I'],[2,'II'],[3,'III'],[4,'IV'],[5,'V'],[6,'VI'],['P','Prep.']];
+  const seg=`<div class="seg repf" role="group" aria-label="Filter by chapter">${fl.map(([v,l])=>`<button class="${String(f)===String(v)?'on':''}" data-rep="${v}">${l}</button>`).join('')}</div>`;
+  const chTxt=x=>x.chs.filter(c=>c.n||c.cards).map(c=>`${CHN(c.c)} ${c.n}`).join(' · ');
+  const planOf=d=>{const i=planIndexFor(d);return i>=0&&i<ND?`Day ${i+1} · ${DAYS[i].short}`:'—'};
+  const todayBox=`<div class="today"><div><b>${t.n}</b> <span>questions today</span></div><div><b>${pctS(t.ok,t.n)}</b> <span>correct</span></div><div><b>${t.cards}</b> <span>cards reviewed</span></div>${f==='all'?`<div><b>${Math.round(t.secs/60)}</b> <span>min practiced</span></div>`:''}${f==='all'&&t.chs.length?`<div><span>${chTxt(t)}</span></div>`:''}</div>`;
+  const chart=`<div class="chart" role="img" aria-label="Questions solved per day, last 14 days">${st.map((x,i)=>{const h=x.n/max*100;const lab=x.n&&(i===13||i===imax);
+    return `<div class="col${x.n?'':' zero'}" tabindex="0"><i style="height:${h}%"></i>${lab?`<span class="v" style="bottom:calc(${h}% + 2px)">${x.n}</span>`:''}<span class="tip">${dLbl(x.d)}: ${x.n} questions · ${pctS(x.ok,x.n)} right${x.cards?` · ${x.cards} cards`:''}</span></div>`}).join('')}</div>
+    <div class="xlbl">${st.map((x,i)=>`<span class="${i===13?'td':''}">${x.d.toLocaleDateString(undefined,{weekday:'narrow'})}<br>${x.d.getDate()}</span>`).join('')}</div>`;
+  const rows=st.filter(x=>x.n||x.cards||Object.keys(x.rv).length).reverse();
+  const rvTxt=x=>['v','g','r'].map(k=>Math.round((x.rv[k]||0)/60)).join(' · ');
+  const table=rows.length?`<div style="overflow-x:auto;margin-top:12px"><table class="logt"><tr><th>Day</th><th style="text-align:right">Questions</th><th style="text-align:right">Correct</th><th style="text-align:right">Cards</th>${f==='all'?'<th style="text-align:right">Min</th><th>Review plan<br><span class="tap">vocab · gram · read</span></th><th>Chapters practiced</th><th>Plan</th>':''}</tr>${rows.map(x=>`<tr><td>${dLbl(x.d)}</td><td class="n">${x.n}</td><td class="n">${x.ok} (${pctS(x.ok,x.n)})</td><td class="n">${x.cards}</td>${f==='all'?`<td class="n">${Math.round(x.secs/60)}</td><td class="n">${rvTxt(x)}</td><td>${chTxt(x)}</td><td>${planOf(x.d)}</td>`:''}</tr>`).join('')}</table></div>`:'<p class="note">No questions yet for this choice in the last 14 days.</p>';
+  const wk={};lastDays(7).forEach(d=>{const D=DAILY[dkey(d)];if(D)Object.entries(D.q).forEach(([c,[o,n]])=>{const a=wk[c]||(wk[c]=[0,0]);a[0]+=o;a[1]+=n})});
+  const wkRows=Object.entries(wk).sort();const wmax=Math.max(1,...wkRows.map(([,v])=>v[1]));
+  const byCh=wkRows.length?`<h3>BY CHAPTER · LAST 7 DAYS</h3>${wkRows.map(([c,[o,n]])=>`<div class="chrow"><span>${CHN(c)}</span><span class="bar"><i style="width:${n/wmax*100}%"></i></span><span class="n">${n}</span></div><p class="note" style="margin:-2px 0 6px 6.5em">${o} right · ${pctS(o,n)}</p>`).join('')}`:'';
+  return `<h3>DAILY REPORT</h3>${seg}${todayBox}<p class="note" style="margin:0">Questions solved per day · last 14 days${f==='all'?'':' · '+CHN(String(f))}</p>${chart}${table}${byCh}
+   <div class="row"><button class="btn" data-act="repcopy">Copy report</button><span class="tap">Copies the last 7 days as text to send by message or email.</span></div><div id="repbox"></div>`;
+}
+function reportText(){
+  const lines=['Lūdus Latīnus — practice report'];
+  lastDays(7).reverse().forEach(d=>{const x=dayStats(dkey(d),'all'),i=planIndexFor(d);
+    lines.push(`${dLbl(d)}${i>=0&&i<ND?` (plan Day ${i+1}: ${DAYS[i].short})`:''}: `+(x.n||x.cards||Object.keys(x.rv).length?`${x.n} questions, ${x.ok} right (${pctS(x.ok,x.n)}), ${x.cards} cards, ${Math.round(x.secs/60)} min · review plan ${['v','g','r'].map(k=>Math.round((x.rv[k]||0)/60)).join('/')} of 5/5/10 min (vocab/grammar/reading) — ${x.chs.filter(c=>c.n||c.cards).map(c=>`${CHN(c.c)} ${c.n}`).join(', ')}`:'no practice'))});
+  const mk=bestTest('retake');lines.push(`Quiz II retake practice: first try ${RT_FIRST.score}/50, best mock ${mk?Math.round(mk.pct/2)+'/50':'not yet'}`);
+  const fin=bestTest('final');if(fin)lines.push(`Final exam best: ${fin.grade} (${fin.pct}%)`);
+  return lines.join('\n');
+}
+
 /* ---------- progress ---------- */
-const MNAME={cards:'Flashcards',quiz:'Quiz',endings:'Endings',pensum:'Quick fill',test:'Practice test (graded)',tquiz:'Practice quiz (hints)'};
-const mName=m=>m.startsWith('pensa-')?`Pēnsum ${m[6]} · Cap. ${RN[+m[7]]}`:(MNAME[m]||m);
+const MNAME={cards:'Flashcards',quiz:'Quiz',endings:'Endings',pensum:'Quick fill',say:'Say it',prep:'Praepositiōnēs',vocab:'Vocabulary sheet','rt-mock':'Grammar · mock quiz','rt-para':'Grammar · paradigm','rt-dict':'Dictātiō'};
+const mName=m=>/^rt-p\d+$/.test(m)?'Grammar · '+RTP[+m.slice(4)].t:m.startsWith('pensa-')?`Pēnsum ${m[6]} · Cap. ${RN[+m[7]]}`:(MNAME[m]||m);
 function progHTML(){
   const all=W.filter(w=>!w.hidden),known=all.filter(w=>box(w)>=2).length;
-  const days=new Set(LOG.map(l=>l.d.slice(0,10))).size;
+  const days=new Set([...LOG.map(l=>dkey(new Date(l.d))),...Object.keys(DAILY).filter(k=>{const D=DAILY[k];return Object.keys(D.q).length||Object.keys(D.c).length})]).size;
   const review=all.filter(w=>S.box[key(w)]===0);
   const last=LOG.slice(-15).reverse();
   const fmt=d=>new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+new Date(d).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
   return `<div class="pg"><div class="stats">
    <div class="stat"><b>${known}</b><span>of ${all.length} words known well</span></div>
+   <div class="stat"><b>${new Set(TESTS.filter(t=>t.pct>=80).map(t=>t.key)).size}</b><span>race tests passed</span></div>
    <div class="stat"><b>${S.coins}</b><span>${S.coins===1?'nummus':'nummī'} earned</span></div>
    <div class="stat"><b>${days}</b><span>${days===1?'day':'days'} practiced</span></div></div>
-  <h3>CHAPTERS</h3>${[1,2,3,4,5].map(c=>{const p=mastery(c);return `<div class="chrow"><span>Cap. ${RN[c]}</span><span class="bar"><i style="width:${p}%"></i></span><span class="n">${p}%</span></div>`}).join('')}
+  ${reportHTML()}
+  <h3>CHAPTERS</h3>${[1,2,3,4,5,6].map(c=>{const p=mastery(c);return `<div class="chrow"><span>Cap. ${RN[c]}</span><span class="bar"><i style="width:${p}%"></i></span><span class="n">${p}%</span></div>`}).join('')}
+  <h3>RACE TESTS</h3>${TESTS.length?`<div style="overflow-x:auto"><table class="logt"><tr><th>When</th><th>Test</th><th style="text-align:right">Score</th><th>Grade</th><th style="text-align:right">Time</th></tr>${TESTS.slice(-12).reverse().map(t=>`<tr><td>${fmt(t.d)}</td><td>${t.title}<br><span class="tap">${t.scope}</span></td><td class="n">${t.pct}%</td><td><b>${t.grade}</b></td><td class="n">${mmss(t.secs)}${t.timeUp?' ⏱':''}</td></tr>`).join('')}</table></div>`:'<p class="note">Finished race tests show up here with their grade and time.</p>'}
   <h3>WORDS TO REVIEW</h3>${review.length?`<div class="review">${review.slice(0,40).map(w=>`<span title="${esc(w.en)}">${w.la}</span>`).join('')}</div><p class="note">Words he missed last time. They come up more often in Flashcards and Quiz.</p>`:'<p class="note">None right now. Optimē!</p>'}
   <h3>RECENT PRACTICE</h3>${last.length?`<div style="overflow-x:auto"><table class="logt"><tr><th>When</th><th>Practice</th><th>Chapters</th><th style="text-align:right">Score</th></tr>${last.map(l=>`<tr><td>${fmt(l.d)}</td><td>${mName(l.m)}</td><td>${l.ch.map(c=>RN[c]).join(', ')}</td><td class="n">${l.s} / ${l.n}</td></tr>`).join('')}</table></div>`:'<p class="note">Finished rounds will show up here.</p>'}
   <h3>SAVE &amp; LOAD</h3>
@@ -758,12 +1623,13 @@ function progHTML(){
   <div class="row"><button class="btn" data-act="pgcode">Show progress code</button><button class="btn" data-act="pgpaste">Paste a code</button></div>
   <div id="pgbox"></div></div>`;
 }
-function progData(){return{app:'ludus-latinus',v:1,saved:new Date().toISOString(),box:S.box,coins:S.coins,log:LOG}}
+function progData(){return{app:'ludus-latinus',v:2,saved:new Date().toISOString(),box:S.box,coins:S.coins,log:LOG,tests:TESTS,car:S.car,daily:DAILY}}
 function loadProg(o){
   if(!o||o.app!=='ludus-latinus'||typeof o.box!=='object')throw new Error('bad');
-  S.box=o.box;S.coins=+o.coins||0;LOG.length=0;(o.log||[]).forEach(l=>LOG.push(l));
-  store.set('box',S.box);store.set('coins',S.coins);store.set('log',LOG);paintCoins();renderChips();render();
-  $('#pgbox').innerHTML=`<p class="note" style="color:var(--good);font-weight:700">Progress loaded: ${S.coins} coins, ${LOG.length} practice rounds.</p>`;
+  S.box=o.box;S.coins=+o.coins||0;LOG.length=0;(o.log||[]).forEach(l=>LOG.push(l));TESTS.length=0;(o.tests||[]).forEach(t=>TESTS.push(t));if(o.car)S.car=o.car;
+  if(o.daily){Object.keys(DAILY).forEach(k=>delete DAILY[k]);Object.assign(DAILY,o.daily);store.set('daily',DAILY)}
+  store.set('box',S.box);store.set('coins',S.coins);store.set('log',LOG);store.set('tests',TESTS);store.set('car',S.car);paintCoins();renderChips();render();
+  $('#pgbox').innerHTML=`<p class="note" style="color:var(--good);font-weight:700">Progress loaded: ${S.coins} coins, ${LOG.length} practice rounds, ${TESTS.length} race tests.</p>`;
 }
 const toCode=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const fromCode=c=>JSON.parse(decodeURIComponent(escape(atob(c.trim()))));
@@ -773,27 +1639,43 @@ document.addEventListener('change',e=>{
 });
 
 /* ---------- rendering ---------- */
-const MODES=[['cards','Flashcards','Chartae'],['quiz','Quiz','Probātiō'],['endings','Endings','Terminātiōnēs'],['pensum','Quick fill','Supplē'],['pensa','Pensum','A · B · C'],['test','Test practice','Exāmen'],['say','Say it','Dīc!'],['list','Word list','Index'],['prog','Progress','Prōfectus']];
+const MODES=[['cards','Flashcards','Chartae'],['quiz','Quiz','Probātiō'],['endings','Endings','Terminātiōnēs'],['pensum','Quick fill','Supplē'],['pensa','Pensum','A · B · C'],['say','Say it','Dīc!'],['list','Word list','Index']];
+const NAV=[['grammar','Grammar','Grammatica'],['vocab','Vocabulary','Vocābula'],['plan','Race Plan','Cōnsilium'],['practice','Practice','Exercitātiō'],['prep','Prepositions','Praepositiōnēs'],['test','Race tests','Probātiōnēs'],['prog','Progress','Prōfectus']];
+function renderNav(){$('#nav').innerHTML=NAV.map(([id,en,la])=>`<button class="navb${S.view===id?' on':''}" data-view="${id}" aria-current="${S.view===id?'page':'false'}">${en}<span>${la}</span></button>`).join('')}
 function renderTabs(){$('#tabs').innerHTML=MODES.map(([id,en,la])=>`<button class="tab${S.mode===id?' on':''}" data-mode="${id}">${en}<span>${la}</span></button>`).join('')}
 function renderChips(){
-  $('#chips').innerHTML=[1,2,3,4,5].map(c=>{const on=S.sel.includes(c),p=mastery(c);
+  $('#chips').innerHTML=[1,2,3,4,5,6].map(c=>{const on=S.sel.includes(c),p=mastery(c);
     return `<button class="chip${on?' on':''}" data-ch="${c}" aria-pressed="${on}"><span class="cap">CAP. ${RN[c]}</span><span class="ct">${CH[c]}</span><span class="bar"><i style="width:${p}%"></i></span><span class="pc">${p}% learned</span></button>`}).join('');
 }
 const dots=w=>`<span class="dots" title="How well you know it">${[0,1,2].map(i=>`<i class="${box(w)>i?'f':''}"></i>`).join('')}</span>`;
-const selLabel=()=>S.sel.length===5?'all chapters':'Cap. '+S.sel.slice().sort().map(c=>RN[c]).join(', ');
+const selLabel=()=>S.sel.length===6?'all chapters':'Cap. '+S.sel.slice().sort().map(c=>RN[c]).join(', ');
 
 function render(){
-  renderTabs();
-  if(!S.sess&&S.mode!=='list')S.sess=newSess();
-  const st=$('#stage'),m=S.mode;
-  if(m==='cards')st.innerHTML=cardsHTML();
-  else if(m==='say')st.innerHTML=sayHTML();
-  else if(m==='list')st.innerHTML=listHTML();
-  else if(m==='pensa')st.innerHTML=pensaHTML();
-  else if(m==='prog')st.innerHTML=progHTML();
-  else if(m==='test')st.innerHTML=testHTML();
-  else st.innerHTML=(m==='endings'?drillBar():'')+roundHTML();
-  const inp=$('#typed')||$('#ttyped');if(inp)inp.focus();
+  renderNav();
+  const pr=S.view==='practice';
+  $('#practiceBar').hidden=!pr;
+  if(pr)renderTabs();
+  if(!S.sess){
+    if(pr){if(S.mode!=='list')S.sess=newSess()}
+    else if(S.view==='prep')S.sess=prepSess();
+    else if(S.view==='test')S.sess={phase:'pick'};
+    else if(S.view==='grammar')S.sess=rtSess();
+    else if(S.view==='vocab')S.sess={vsub:'sheet'};
+  }
+  const st=$('#stage'),m=S.mode;let h;
+  if(S.view==='plan')h=planHTML();
+  else if(S.view==='prog')h=progHTML();
+  else if(S.view==='prep')h=prepHTML();
+  else if(S.view==='test')h=testHTML();
+  else if(S.view==='grammar')h=retakeHTML();
+  else if(S.view==='vocab')h=vocabHTML();
+  else if(m==='cards')h=cardsHTML();
+  else if(m==='say')h=sayHTML();
+  else if(m==='list')h=listHTML();
+  else if(m==='pensa')h=pensaHTML();
+  else h=(m==='endings'?drillBar():'')+roundHTML();
+  st.innerHTML=rvBanner()+taskBanner()+h;
+  const inp=$('#typed');if(inp)inp.focus();
   lastGap=null;
 }
 
@@ -805,7 +1687,7 @@ function cardsHTML(){
   const front=S.dir==='la'?`<span class="big">${w.la}</span>`:`<span class="big en">${w.en}</span>`;
   const back=`<span class="big">${w.la}</span><span class="en">${w.en}</span><div class="det">${detail(w)}</div>`;
   return `<div class="meta"><span>Card ${s.i+1} of ${d.length} · Cap. ${RN[w.ch]} · ${POS[w.t]}</span>${dots(w)}</div>
-  <div class="progress"><i style="width:${s.i/d.length*100}%"></i></div>
+  ${track('cards',s.i/d.length)}
   <button class="flash" data-act="flip" aria-label="Flip card">${s.flip?back:front}${s.flip?'':'<span class="tap">Tap to flip</span>'}</button>
   <div class="row spread"><div class="row" style="margin:0">${hearBtn(w.la)}</div>
     <div class="seg" role="group" aria-label="Card front"><button class="${S.dir==='la'?'on':''}" data-dir="la">Latin first</button><button class="${S.dir==='en'?'on':''}" data-dir="en">English first</button></div></div>
@@ -814,6 +1696,7 @@ function cardsHTML(){
 
 function sayHTML(){
   const s=S.sess,d=s.deck;
+  if(s.i>=d.length&&!s.logged){s.logged=1;logIt('say',d.length,d.length)}
   if(s.i>=d.length)return `<div class="result"><div class="verdict">Optimē dīxistī!</div><p>You said every word. Well spoken!</p><div class="row" style="justify-content:center"><button class="btn primary" data-act="restart">Go again</button></div></div>`;
   const w=d[s.i],read=S.sayMode==='read';
   const seg=`<div class="seg"><button class="${read?'on':''}" data-say-mode="read">Read it aloud</button><button class="${read?'':'on'}" data-say-mode="recall">Say it from memory</button></div>`;
@@ -826,7 +1709,7 @@ function sayHTML(){
     body=`<div class="flash" style="cursor:default"><span class="tap">Say the Latin word for</span><span class="big en">${w.en}</span><span class="tap">Cap. ${RN[w.ch]} · ${POS[w.t]}</span></div>
     <div class="row"><button class="btn primary grow" data-act="reveal">Show me &amp; read it to me</button></div>`;
   }
-  return `<div class="row spread" style="margin:0 0 6px">${seg}<span class="meta">${s.i+1} of ${d.length}</span></div><div class="progress"><i style="width:${s.i/d.length*100}%"></i></div>${body}`;
+  return `<div class="row spread" style="margin:0 0 6px">${seg}<span class="meta">${s.i+1} of ${d.length}</span></div>${track('say',s.i/d.length)}${body}`;
 }
 
 function listHTML(){
@@ -845,9 +1728,9 @@ const PRAISE=['Rēctē!','Optimē!','Bene!','Euge!'];
 function roundHTML(){
   const s=S.sess,qs=s.qs;
   if(!qs.length)return `<p>No questions for this choice yet. Turn on more chapters or endings above.</p>`;
-  if(s.i>=qs.length&&!s.logged){s.logged=1;logIt(S.mode,s.score,qs.length)}
-  if(s.i>=qs.length){
-    return `<div class="result"><div class="score">${s.score} / ${qs.length}</div><div class="verdict">${VERD(Math.round(s.score/qs.length*10))}</div>
+  if(s.i>=qs.length&&!s.logged){s.logged=1;logIt(s.logm||S.mode,s.score,qs.length,s.logch)}
+  if(s.i>=qs.length){const pl=place(Math.round(s.score/qs.length*100));
+    return `<div class="result">${track('round',s.score/qs.length)}<div class="podium">${pl.c?TROPHY(pl.c):''}<div><div class="place">${pl.t}</div><div class="score">${s.score} / ${qs.length}</div></div></div><div class="verdict">${VERD(Math.round(s.score/qs.length*10))}</div>
     ${s.missed.length?`<p style="margin-top:14px;color:var(--muted)">Look these over:</p><ul class="missed">${s.missed.map(m=>`<li>${m}</li>`).join('')}</ul>`:''}
     <div class="row" style="justify-content:center"><button class="btn primary" data-act="restart">Play again</button></div></div>`;
   }
@@ -869,8 +1752,8 @@ function roundHTML(){
     fb=`<div class="fb ${ok?'ok':'no'}"><div class="v">${ok?PRAISE[s.i%4]+' Correct.':`Nōn rēctē. The answer is <span class="latin">${q.sent&&q.end?'-'+q.answer:q.answer}</span>.`}</div><p>${q.explain}</p></div>
     <div class="row">${q.w?hearBtn(q.w.la):''}<button class="btn primary grow" data-act="next" id="nextBtn">${s.i+1<qs.length?'Next':'See score'} →</button></div>`;
   }
-  return `<div class="meta"><span>${s.title} · question ${s.i+1} of ${qs.length} · ${selLabel()}</span><span>✓ ${s.score}</span></div>
-  <div class="progress"><i style="width:${s.i/qs.length*100}%"></i></div>
+  return `<div class="meta"><span>${s.title} · question ${s.i+1} of ${qs.length} · ${s.scope||selLabel()}</span><span>✓ ${s.score}</span></div>
+  ${track('round',s.score/qs.length)}
   <div class="prompt">${prompt}</div>${body}${fb}`;
 }
 
@@ -879,103 +1762,65 @@ function answer(val){
   q.picked=val;
   if(q.kind==='type'){const ok=W.filter(x=>!x.hidden&&x.en===q.w.en).some(x=>plain(x.la)===plain(val));q.ok=ok}
   else q.ok=val===q.answer;
+  rec(qCh(q),q.ok,S.view==='prep'?'prep':S.mode);
   if(q.ok){s.score++;addCoin()}
   else s.missed.push(q.sent?`<span class="latin">${q.sent.replace('__',q.answer)}</span> — ${q.en}`:q.w?`<span class="latin"><b>${q.w.la}</b></span> = ${q.w.en}`:`${q.prompt.replace(/<small>.*<\/small>/,'')} → <b class="latin">${q.answer}</b>`);
   if(q.w&&S.mode==='quiz')setBox(q.w,q.ok?box(q.w)+1:0);
   render();const n=$('#nextBtn');if(n)n.focus();
 }
 
-/* ---------- Test practice (practice quiz with hints + graded practice test) ---------- */
-const QW={Ubi:'Ubi = where',Quis:'Quis = who',Quae:'Quae = who (for a woman or girl)',Quid:'Quid = what',Cūr:'Cūr = why. Answer with quia (because).',Quot:'Quot = how many',Quem:'Quem = whom (the object)',Cuius:'Cuius = whose',Num:'Num… expects “no”. Answer with nōn …, sed ….'};
-function qwHint(q){const w=q.split(/[\s?]/)[0];if(QW[w])return QW[w];if(/ne$/.test(w))return '-ne on the first word makes a yes/no question. Answer with a full sentence.';return 'Find the question word first, then look for the answer in the story.'}
-const TN=30;
-function testItems(){
-  const p=pool(),chs=S.sel,out=[];
-  weighted(p,10).forEach(w=>{const q=quizQ(w,p);q.hint=q.kind==='type'?`It is a ${POS[w.t]} from Chapter ${RN[w.ch]}. It starts with “${q.answer.slice(0,2)}…” and has ${plain(q.answer).length} letters.`:q.la?`It is a ${POS[w.t]} from Chapter ${RN[w.ch]}. It starts with “${w.la[0]}”.`:`It is a ${POS[w.t]} from Chapter ${RN[w.ch]}. Say the Latin word out loud and think of the story where you met it.`;q.tag='Vocabulary';out.push(q)});
-  const words=W.filter(w=>chs.includes(w.ch)||(w.name&&w.ch<=maxCh()));
-  const lists=availDrills().map(d=>shuffle(words).map(w=>{const q=drillQ(d.id,w);if(q){q.w=w;q.hint=EX[d.id];q.tag='Endings · '+d.label}return q}).filter(Boolean)).filter(l=>l.length);
-  let k=0;const dr=[];while(dr.length<12&&lists.some(l=>l.length)){const l=lists[k%lists.length];if(l.length)dr.push(l.pop());k++}out.push(...dr);
-  shuffle(P.filter(r=>chs.includes(r[0]))).slice(0,5).forEach(([ch,s,a,o,en])=>{const i=s.indexOf('__'),end=i>0&&/\p{L}/u.test(s[i-1]);
-    out.push({kind:'mc',la:1,sent:s,end,prompt:'',opts:shuffle(o),answer:a,en,tag:'Fill the blank · Cap. '+RN[ch],hint:`It means: “${en}” Look at the word in front of the blank and think about its job in the sentence.`,explain:`<span class="full">${s.replace('__',a)}</span><br>${en}`})});
-  const cs=[];chs.forEach(c=>(PZ[c].C||[]).forEach(x=>cs.push([c,x])));
-  shuffle(cs).slice(0,TN-out.length).forEach(([c,[qq,aa]])=>{const others=PZ[c].C.map(x=>x[1]).filter(x=>x!==aa);
-    out.push({kind:'mc',la:1,prompt:`<span class="latin">${qq}</span><small>Pick the correct Latin answer · Cap. ${RN[c]}</small>`,opts:shuffle([aa,...shuffle(others).slice(0,3)]),answer:aa,tag:'Questions (Pēnsum C) · Cap. '+RN[c],hint:qwHint(qq),explain:`${qwHint(qq)}<br><span class="latin">${qq}</span> → <span class="latin">${aa}</span>`})});
-  return shuffle(out).slice(0,TN).map(q=>Object.assign(q,{tries:[],res:null}));
-}
-const TSTORE=()=>store.get('tests',[]);
-function tScoreLine(){const t=TSTORE();if(!t.length)return '';const last=t[t.length-1],best=Math.max(...t.map(x=>x.score));return `<p class="note">Last test: <b>${last.score} / 100</b> · Best: <b>${best} / 100</b> · ${t.length} ${t.length===1?'try':'tries'}</p>`}
-const tTime=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function tCheck(q,v){if(q.kind==='type'){return W.filter(x=>!x.hidden&&x.en===q.w.en).some(x=>plain(x.la)===plain(v))}return v===q.answer}
-function testHTML(){
-  const z=S.sess;
-  if(z.phase==='menu')return `<div class="result" style="text-align:left"><div class="verdict">Test practice · Probātiō</div>
-   <p>${TN} questions from ${selLabel()}: vocabulary, endings, fill-the-blank sentences, and Pēnsum C questions. Use the chapter buttons above to choose what the test covers.</p>${tScoreLine()}
-   <div class="row"><button class="btn primary grow" data-tact="startq">1. Practice quiz (with hints)</button></div>
-   <p class="note">A hint button on every question. A wrong answer gets a hint and one more try; after that you see the right answer with the explanation.</p>
-   <div class="row"><button class="btn good grow" data-tact="startt">2. Practice test (graded)</button></div>
-   <p class="note">Like the real test: 1 try each, no hints, timed, scored out of 100. Answers and explanations at the end.</p></div>`;
-  const it=z.items,n=it.length;
-  if(z.i>=n)return tResults();
-  const q=it[z.i],tst=z.phase==='test',done=q.res!==null,tries=q.tries.length,max=tst?1:2;
-  let prompt=q.prompt;
-  if(q.sent){const fill=done&&!tst?(q.end?'':'')+q.answer:' ';prompt=`<div class="tap">Fill in the blank</div><div class="sentence">${q.sent.replace('__',`<span class="blank">${fill}</span>`)}</div>`}
-  let body;
-  if(q.kind==='type'){
-    body=done?`<div class="typein"><input value="${esc(q.tries[q.tries.length-1]||'')}" disabled aria-label="Your answer"></div>`:
-    `<form class="typein" id="tform"><input id="ttyped" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type here…" aria-label="Your answer"><button class="btn primary">${tst?'Save':'Check'}</button></form>
-     <div class="macrons">${'āēīōū'.split('').map(c=>`<button type="button" data-tmac="${c}">${c}</button>`).join('')}</div>`;
-  }else{
-    body=`<div class="opts">${q.opts.map((o,i)=>{let c='opt'+(q.la?' la':'');const tried=q.tries.includes(o);
-      if(done&&!tst){if(o===q.answer)c+=' right';else if(tried)c+=' wrong'}else if(tried&&!tst)c+=' wrong';
-      const lab=q.sent&&q.end?'-'+o:o;return `<button class="${c}" data-topt="${i}" ${done||tried?'disabled':''}><span class="k">${i+1}</span>${lab}</button>`}).join('')}</div>`;
-  }
-  let fb='';
-  if(!tst){
-    if(!done&&!tries)fb+=z.hint===z.i?`<div class="fb"><div class="v">💡 Hint</div><p>${q.hint}</p></div>`:`<div class="row"><button class="btn" data-tact="hint">💡 Show a hint</button></div>`;
-    if(!done&&tries)fb+=`<div class="fb no"><div class="v">Not yet — try once more.</div><p>💡 ${q.hint}</p></div>`;
-    if(done)fb+=`<div class="fb ${q.res==='right'?'ok':'no'}"><div class="v">${q.res==='right'?PRAISE[z.i%4]+(tries>1?' You fixed it!':' Correct.'):`Nōn rēctē. The answer is <span class="latin">${q.sent&&q.end?'-'+q.answer:q.answer}</span>.`}</div><p>${q.explain}</p></div>
-     <div class="row">${q.w?hearBtn(q.w.la):''}<button class="btn primary grow" data-tact="next" id="tnext">${z.i+1<n?'Next':'See score'} →</button></div>`;
-  }
-  return `<div class="meta"><span>${tst?'Practice test (graded)':'Practice quiz'} · question ${z.i+1} of ${n} · ${q.tag}</span><span>${tst?'⏱ no hints':'✓ '+it.filter(x=>x.res==='right').length}</span></div>
-  <div class="progress"><i style="width:${z.i/n*100}%"></i></div>
-  <div class="prompt">${prompt}</div>${body}${fb}
-  <div class="row"><button class="btn ghost" data-tact="menu">← Back to test menu</button></div>`;
-}
-function tResults(){
-  const z=S.sess,it=z.items,n=it.length,right=it.filter(x=>x.res==='right').length,first=it.filter(x=>x.res==='right'&&x.tries.length===1).length,tst=z.phase==='test';
-  const score=Math.round(100*(tst?right:first)/n);
-  if(!z.logged){z.logged=1;z.time=Date.now()-z.t0;logIt(tst?'test':'tquiz',tst?right:first,n);if(tst){const t=TSTORE();t.push({d:new Date().toISOString(),score,right,n,time:z.time,ch:S.sel.slice().sort()});if(t.length>100)t.splice(0,t.length-100);store.set('tests',t)}}
-  const miss=it.filter(x=>x.res!=='right'||(!tst&&x.tries.length>1));
-  return `<div class="result"><div class="score">${score} / 100</div><div class="verdict">${tst?(score>=90?'Optimē! Ready for the test!':score>=75?'Bene! Study the ones you missed, then try again.':'Iterum! Study the list below, do the practice quiz, then take the test again.'):`${first} of ${n} right on the first try`}</div>
-   <p class="note">Time: ${tTime(z.time)} · ${right} of ${n} right${tst?'':' in the end'}</p>${tst?tScoreLine():''}
-   ${miss.length?`<p style="margin-top:14px;color:var(--muted)">${tst?'Missed — study these:':'Needed a second try or missed:'}</p><ul class="missed">${miss.map(q=>`<li><small>${q.tag}</small><br>${q.sent?`<span class="latin">${q.sent.replace('__',q.end?q.answer:q.answer)}</span> — ${q.en}`:`${q.prompt.replace(/<small>.*<\/small>/,'')}<br>Answer: <b class="latin">${q.answer}</b>${q.tries.length?` · You said: ${esc(q.tries[0])}`:''}`}<br><span class="note">${q.hint}</span></li>`).join('')}</ul>`:'<p>Every question right. Optimē!</p>'}
-   <div class="row" style="justify-content:center"><button class="btn primary" data-tact="${tst?'startt':'startq'}">${tst?'Take the test again (new questions)':'Do the practice quiz again'}</button>${tst?'':'<button class="btn good" data-tact="startt">Take the graded test →</button>'}<button class="btn" data-tact="menu">Test menu</button></div></div>`;
-}
-function tAnswer(v){const z=S.sess,q=z.items[z.i];if(!q||q.res!==null)return;const tst=z.phase==='test',ok=tCheck(q,v);q.tries.push(v);
-  if(ok){q.res='right';addCoin()}else if(tst||q.tries.length>=2)q.res='missed';
-  if(q.w&&q.tag==='Vocabulary'&&q.res)setBox(q.w,q.res==='right'&&q.tries.length===1?box(q.w)+1:0);
-  if(tst)z.i++;render();const nx=$('#tnext');if(nx)nx.focus();else{const ti=$('#ttyped');if(ti)ti.focus()}}
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||S.mode!=='test')return;const z=S.sess;
-  if(t.dataset.tact==='startq'||t.dataset.tact==='startt'){S.sess={phase:t.dataset.tact==='startq'?'quiz':'test',items:testItems(),i:0,t0:Date.now()};render();window.scrollTo(0,0)}
-  else if(t.dataset.tact==='menu'){S.sess={phase:'menu'};render()}
-  else if(t.dataset.tact==='hint'){z.hint=z.i;render()}
-  else if(t.dataset.tact==='next'){z.i++;render();window.scrollTo(0,0)}
-  else if(t.dataset.topt!==undefined){const q=z.items[z.i];tAnswer(q.opts[+t.dataset.topt])}
-  else if(t.dataset.tmac){const i=$('#ttyped');if(i){const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+t.dataset.tmac+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+1,p+1)}}
-});
-document.addEventListener('submit',e=>{if(e.target.id==='tform'){e.preventDefault();const v=$('#ttyped').value.trim();if(v)tAnswer(v)}});
-document.addEventListener('keydown',e=>{if(S.mode!=='test'||e.target.tagName==='INPUT')return;const z=S.sess;if(!z||!z.items||z.i>=z.items.length)return;const q=z.items[z.i];
-  if(q.res===null&&q.kind==='mc'&&/^[1-4]$/.test(e.key)&&q.opts[+e.key-1]&&!q.tries.includes(q.opts[+e.key-1]))tAnswer(q.opts[+e.key-1]);
-  else if(q.res!==null&&e.key==='Enter'){e.preventDefault();z.i++;render()}});
-
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.say!==undefined){speak(t.dataset.say);return}
+  if(t.dataset.rtsub){S.sess=rtSess(t.dataset.rtsub);render();return}
+  if(t.dataset.rtpart){S.sess.pi=+t.dataset.rtpart;S.sess.items=null;S.sess.rules=null;S.sess.chk=0;S.sess.rchk=0;render();window.scrollTo(0,0);return}
+  if(t.dataset.rmc){const [ri,oi]=t.dataset.rmc.split(':').map(Number);const s=S.sess;if(s.rchk)return;keepRt();s.rules[ri].val=oi;render();return}
+  if(t.dataset.pv){S.sess.pv=t.dataset.pv;S.sess.pg=null;render();return}
+  if(t.dataset.dshow!==undefined){keepDict();S.sess.dict.items[+t.dataset.dshow].show=1;render();return}
+  if(t.dataset.rch){S.sess.rch=+t.dataset.rch;render();window.scrollTo(0,0);return}
+  if(t.dataset.rvs){rvStart(t.dataset.rvs);return}
+  if(t.dataset.vsub){S.sess={vsub:t.dataset.vsub};render();return}
+  if(t.dataset.vch){S.vch=t.dataset.vch==='all'?'all':+t.dataset.vch;store.set('vch',S.vch);S.sess={vsub:S.sess.vsub};render();return}
+  if(t.dataset.vdir){S.vdir=t.dataset.vdir;store.set('vdir',S.vdir);S.sess={vsub:S.sess.vsub};render();return}
+  {const a=t.dataset.act,s=S.sess;
+   if(a==='rvstop'){rvFinish();render();return}
+   if(a==='rtback'){S.sess=rtSess('parts');render();return}
+   if(a==='rcheck'){keepRt();s.rchk=1;render();return}
+   if(a==='rtcheck'){keepRt();gradeItems(RTP[s.pi],s.items,'');s.chk=1;s.items.forEach(it=>rec(it.ch,it.ok,'grammar'));const ok=s.items.filter(x=>x.ok).length;logIt('rt-'+RTP[s.pi].key,ok,s.items.length,[...new Set(s.items.map(x=>x.ch))]);if(ok)addCoin();render();return}
+   if(a==='rtclear'){keepRt();s.items.forEach(it=>{if(!it.ok)it.v='';if(!it.gok)it.gv='';if(!it.eok)it.ev=''});s.chk=0;render();return}
+   if(a==='rtnew'){s.items=rtItems(s.pi,false,10);s.chk=0;render();return}
+   if(a==='mockreal'||a==='mocknew'){startMock(a==='mockreal');return}
+   if(a==='mockcheck'){checkMock();return}
+   if(a==='pcheck'){checkPara();return}
+   if(a==='pnext'){const list=paraList().map(w=>w.la);s.pv=list[(list.indexOf(s.pv)+1)%list.length];s.pg=null;render();return}
+   if(a==='dcheck'){checkDict();return}
+   if(a==='dnew'){s.dict=null;render();return}
+   if(a==='vcheck'){checkVocab();return}
+   if(a==='vnew'){S.sess={vsub:s.vsub};render();return}}
+
+  if(t.dataset.view){stopTimer();S.view=t.dataset.view;store.set('view',S.view);S.task=null;S.sess=null;S.prev={};if(S.view==='plan')S.planDay=null;render();window.scrollTo(0,0);return}
+  if(t.dataset.day){S.planDay=+t.dataset.day;render();return}
+  if(t.dataset.task){const [d,i]=t.dataset.task.split(':').map(Number);startTask(d,i);return}
+  if(t.dataset.car){S.car=t.dataset.car;store.set('car',S.car);render();return}
+  if(t.dataset.ptab){S.prepTab=t.dataset.ptab;if(S.prepTab==='prac')S.sess=prepSess();render();return}
+  if(t.dataset.tpreset){S.sess={phase:'ready',cfg:PRESETS[t.dataset.tpreset]};render();return}
+  if(t.dataset.tch){const c=+t.dataset.tch,a=S.cust.chs,i=a.indexOf(c);if(i>=0){if(a.length>1)a.splice(i,1)}else a.push(c);store.set('cust',S.cust);render();return}
+  if(t.dataset.tprep){S.cust.prep=S.cust.prep?0:1;store.set('cust',S.cust);render();return}
+  if(t.dataset.tn){S.cust.n=+t.dataset.tn;store.set('cust',S.cust);render();return}
+  {const a=t.dataset.act,s=S.sess;
+   if(a==='toplan'){stopTimer();S.planDay=S.task?S.task.d:null;S.task=null;S.view='plan';store.set('view','plan');S.sess=null;render();window.scrollTo(0,0);return}
+   if(a==='tcustom'){const c=S.cust;S.sess={phase:'ready',cfg:{key:'custom',title:'Custom race',chs:c.chs.slice().sort(),prep:c.prep,n:c.n,mins:Math.ceil(c.n*.6)}};render();return}
+   if(a==='tgo'||a==='tretake'){startTest(s.cfg);window.scrollTo(0,0);return}
+   if(a==='tpick'){stopTimer();S.sess={phase:'pick'};render();return}
+   if(a==='tskip'){testAnswer(null);return}
+   if(a==='tfin'){s.confirm=1;render();return}
+   if(a==='tkeep'){s.confirm=0;render();return}
+   if(a==='tend'){finishTest(false);return}}
   if(t.dataset.ch){const c=+t.dataset.ch,i=S.sel.indexOf(c);
     if(i>=0){if(S.sel.length===1)return;S.sel.splice(i,1)}else S.sel.push(c);
     store.set('sel',S.sel);S.sess=null;renderChips();render();return}
-  if(t.dataset.mode){S.mode=t.dataset.mode;store.set('mode',S.mode);S.sess=null;render();return}
+  if(t.dataset.mode){S.mode=t.dataset.mode;store.set('mode',S.mode);S.sess=null;S.task=null;render();return}
   if(t.dataset.pzch){S.sess.ch=+t.dataset.pzch;render();return}
   if(t.dataset.pzpart){S.sess.part=t.dataset.pzpart;render();return}
   if(t.dataset.bank!==undefined){const gs=[...document.querySelectorAll('#para .gap')];
@@ -984,6 +1829,10 @@ document.addEventListener('click',e=>{
     if(g){g.value=t.dataset.bank;g.classList.remove('no');const nx=gs.slice(gs.indexOf(g)+1).find(x=>!x.value&&!x.readOnly);(nx||g).focus();lastGap=nx||g}
     document.querySelectorAll('.bank button').forEach(b=>b.classList.toggle('used',gs.some(x=>x.value===b.dataset.bank)));return}
   if(t.dataset.act==='pzcheck'){pzCheck();return}
+  if(t.dataset.rep){S.repCh=t.dataset.rep==='all'||t.dataset.rep==='P'?t.dataset.rep:+t.dataset.rep;render();return}
+  if(t.dataset.act==='repcopy'){const txt=reportText();
+    $('#repbox').innerHTML=`<textarea class="code" id="reptxt" readonly style="min-height:170px;font-family:var(--ui);font-size:.85rem">${esc(txt)}</textarea>`;
+    const ta=$('#reptxt');try{navigator.clipboard.writeText(txt).then(()=>{t.textContent='Copied ✓'},()=>ta.select())}catch(err){ta.select()}return}
   if(t.dataset.act==='pgsave'){
     const blob=new Blob([JSON.stringify(progData(),null,1)],{type:'application/json'});const a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download='ludus-latinus-progress-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
@@ -998,6 +1847,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='pzshowall'){document.querySelectorAll('#para .gap').forEach(g=>{if(!g.classList.contains('ok')){g.value=g.dataset.a;g.classList.remove('no');g.readOnly=true;const f=g.nextElementSibling;if(f&&f.classList.contains('fix'))f.remove()}});$('#pzres').textContent='Answers shown. Read the whole paragraph out loud.';return}
   if(t.dataset.act==='pzshow'){const m=$('#pzm'+t.dataset.i);m.hidden=false;t.hidden=true;return}
   if(t.dataset.act==='pzok'||t.dataset.act==='pzno'){const r=t.parentElement;
+    rec(S.sess.ch,t.dataset.act==='pzok','pensa');
     if(t.dataset.act==='pzok'){const k='C'+S.sess.ch+t.dataset.i;if(!S.sess.paid[k]){S.sess.paid[k]=1;addCoin()}}
     r.querySelectorAll('[data-act="pzok"],[data-act="pzno"]').forEach(b=>b.remove());
     r.insertAdjacentHTML('beforeend',`<span class="tap">${t.dataset.act==='pzok'?'Bene! Say it out loud once more.':'Copy the good answer into your own words, then say it aloud.'}</span>`);return}
@@ -1007,25 +1857,27 @@ document.addEventListener('click',e=>{
   if(t.dataset.drill){let a=activeDrills().slice();const id=t.dataset.drill;
     if(a.includes(id)){if(a.length===1)return;a=a.filter(x=>x!==id)}else a.push(id);
     S.drills=a;store.set('drills',a);S.sess=null;render();return}
-  if(t.dataset.opt!==undefined){const q=S.sess.qs[S.sess.i];answer(q.opts[+t.dataset.opt]);return}
+  if(t.dataset.opt!==undefined){const q=S.sess.qs[S.sess.i];if(S.view==='test')testAnswer(q.opts[+t.dataset.opt]);else answer(q.opts[+t.dataset.opt]);return}
   if(t.dataset.mac){const i=$('#typed');if(i){const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+t.dataset.mac+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+1,p+1)}return}
   if(t.dataset.p){S.pron=t.dataset.p;store.set('pron',S.pron);paintPron();if(S.mode==='say')render();return}
   const a=t.dataset.act,s=S.sess;
   if(a==='flip'){s.flip=!s.flip;if(s.flip&&S.dir==='en')speak(s.deck[s.i].la);render()}
-  else if(a==='knew'){const w=s.deck[s.i];setBox(w,box(w)+1);s.known++;addCoin();s.i++;s.flip=false;render()}
-  else if(a==='nope'){setBox(s.deck[s.i],0);s.i++;s.flip=false;render()}
+  else if(a==='knew'){const w=s.deck[s.i];rec(w.ch,true,'cards','card');setBox(w,box(w)+1);s.known++;addCoin();s.i++;s.flip=false;render()}
+  else if(a==='nope'){rec(s.deck[s.i].ch,false,'cards','card');setBox(s.deck[s.i],0);s.i++;s.flip=false;render()}
   else if(a==='next'){s.i++;render()}
   else if(a==='restart'){S.sess=null;render()}
   else if(a==='hint'){const q=s.qs[s.i];$('#hintTxt').textContent=`Starts with “${q.answer.slice(0,2)}…” and has ${plain(q.answer).length} letters.`}
   else if(a==='reveal'){s.shown=true;render();speak(s.deck[s.i].la)}
-  else if(a==='saynext'){s.i++;render()}
-  else if(a==='sayok'){const w=s.deck[s.i];setBox(w,box(w)+1);addCoin();s.i++;s.shown=false;render()}
-  else if(a==='saynope'){s.i++;s.shown=false;render()}
+  else if(a==='saynext'){rec(s.deck[s.i].ch,true,'say','card');s.i++;render()}
+  else if(a==='sayok'){const w=s.deck[s.i];rec(w.ch,true,'say','card');setBox(w,box(w)+1);addCoin();s.i++;s.shown=false;render()}
+  else if(a==='saynope'){rec(s.deck[s.i].ch,false,'say','card');s.i++;s.shown=false;render()}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='typeform'){e.preventDefault();const v=$('#typed').value.trim();if(v)answer(v)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.classList||!e.target.classList.contains('rtin'))return;e.preventDefault();const all=[...document.querySelectorAll('.rtin:not([readonly])')],i=all.indexOf(e.target);if(all[i+1])all[i+1].focus()});
+document.addEventListener('submit',e=>{if(e.target.id==='typeform'){e.preventDefault();const v=$('#typed').value.trim();if(!v)return;if(S.view==='test')testAnswer(v);else answer(v)}});
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   const s=S.sess;if(!s)return;
+  if(S.view==='test'){if(s.phase==='run'){const q=s.qs[s.i];if(q.kind==='mc'&&/^[1-4]$/.test(e.key)&&q.opts[+e.key-1])testAnswer(q.opts[+e.key-1])}return}
   if(s.qs&&s.i<s.qs.length){const q=s.qs[s.i];
     if(q.picked===undefined&&q.kind==='mc'&&/^[1-4]$/.test(e.key)&&q.opts[+e.key-1])answer(q.opts[+e.key-1]);
     else if(q.picked!==undefined&&e.key==='Enter'){e.preventDefault();s.i++;render()}}
@@ -1036,11 +1888,17 @@ function paintPron(){document.querySelectorAll('#pron button').forEach(b=>b.clas
 $('#resetBox').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='reset'){$('#resetBox').innerHTML='<span>Erase all progress and coins?</span><button class="link" id="rsYes">Yes, erase</button><button class="link" id="rsNo">Keep it</button>'}
-  else if(t.id==='rsYes'){S.box={};S.coins=0;store.set('box',{});store.set('coins',0);LOG.length=0;store.set('log',[]);paintCoins();renderChips();S.sess=null;render();$('#resetBox').innerHTML='<button class="link" id="reset">Reset progress</button>'}
+  else if(t.id==='rsYes'){S.rv=null;store.set('rv',null);S.box={};S.coins=0;store.set('box',{});store.set('coins',0);LOG.length=0;store.set('log',[]);TESTS.length=0;store.set('tests',[]);Object.keys(DAILY).forEach(k=>delete DAILY[k]);store.set('daily',{});stopTimer();paintCoins();renderChips();S.sess=null;render();$('#resetBox').innerHTML='<button class="link" id="reset">Reset progress</button>'}
   else if(t.id==='rsNo'){$('#resetBox').innerHTML='<button class="link" id="reset">Reset progress</button>'}
 });
 
 if(!store.get('v5',0)){if(!S.sel.includes(5))S.sel.push(5);store.set('sel',S.sel);store.set('v5',1)}
+if(S.mode==='prog')S.mode='cards';
+if(!store.get('v6',0)){S.view='plan';store.set('view','plan');store.set('v6',1)}
+S.rv=store.get('rv',null);if(S.rv&&Date.now()-S.rv.start>S.rv.dur*1000+6*3600e3){S.rv=null;store.set('rv',null)}
+if(!store.get('v7',0)){if(!S.sel.includes(6))S.sel.push(6);store.set('sel',S.sel);if(!S.cust.chs.includes(6))S.cust.chs.push(6);store.set('cust',S.cust);S.view='plan';store.set('view','plan');store.set('v7',1)}
+if(!store.get('v8',0)){S.view='grammar';store.set('view','grammar');store.set('v8',1)}
+if(!NAV.some(n=>n[0]===S.view))S.view='plan';
 paintCoins();paintPron();renderChips();render();
 </script>
 </body>
